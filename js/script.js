@@ -172,7 +172,25 @@ document.getElementById("resetFilters").addEventListener("click", () => {
 document.getElementById("clearCompare").addEventListener("click", () => {
   selectedIds = [];
   renderProducts();
-  
+
+  updateCompareDock();
+});
+
+document.getElementById("compareButton").addEventListener("click", showComparison);
+document.getElementById("closeModal").addEventListener("click", () => document.getElementById("compareModal").classList.add("hidden"));
+document.getElementById("compareModal").addEventListener("click", event => {
+  if (event.target.id === "compareModal") event.currentTarget.classList.add("hidden");
+});
+
+document.getElementById("menuToggle").addEventListener("click", () => {
+  document.querySelector(".main-nav").classList.toggle("open");
+});
+document.querySelectorAll(".nav-link").forEach(link => link.addEventListener("click", () => {
+  document.querySelector(".main-nav").classList.remove("open");
+}));
+
+document.getElementById("year").textContent = new Date().getFullYear();
+renderProducts();
 // DECIDIFY backend connection
 const API_URL = "https://decidify-backend.onrender.com";
 
@@ -195,22 +213,3 @@ async function checkBackend() {
 }
 
 checkBackend();
-
-  updateCompareDock();
-});
-
-document.getElementById("compareButton").addEventListener("click", showComparison);
-document.getElementById("closeModal").addEventListener("click", () => document.getElementById("compareModal").classList.add("hidden"));
-document.getElementById("compareModal").addEventListener("click", event => {
-  if (event.target.id === "compareModal") event.currentTarget.classList.add("hidden");
-});
-
-document.getElementById("menuToggle").addEventListener("click", () => {
-  document.querySelector(".main-nav").classList.toggle("open");
-});
-document.querySelectorAll(".nav-link").forEach(link => link.addEventListener("click", () => {
-  document.querySelector(".main-nav").classList.remove("open");
-}));
-
-document.getElementById("year").textContent = new Date().getFullYear();
-renderProducts();
