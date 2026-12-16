@@ -1,4 +1,5 @@
 
+import time
 import os
 import json
 
@@ -83,6 +84,8 @@ def evaluate_product():
         Return a balanced evaluation.
         """
 
+       for attempt in range(3):
+    try:
         response = client.models.generate_content(
             model=MODEL_NAME,
             contents=prompt,
@@ -107,9 +110,7 @@ def evaluate_product():
                             "items": {"type": "STRING"}
                         },
                         "recommendation": {"type": "STRING"},
-                        "information_limitations": {
-                            "type": "STRING"
-                        }
+                        "information_limitations": {"type": "STRING"}
                     },
                     "required": [
                         "product_name",
@@ -127,6 +128,18 @@ def evaluate_product():
                 }
             )
         )
+        break
+
+    except Exception as error:
+        if "503" not in str(error) and "UNAVAILABLE" not in str(error):
+            raise
+
+        if attempt == 2:
+            raise
+
+        wait_time = 2 ** (attempt + 1)
+        print(f"Gemini retrying in {wait_time} seconds...")
+        time.sleep(wait_time)
 
         result = json.loads(response.text)
 
