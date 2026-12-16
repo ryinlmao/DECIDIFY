@@ -213,3 +213,90 @@ async function checkBackend() {
 }
 
 checkBackend();
+
+// =================================
+// DECIDIFY AI PRODUCT EVALUATOR
+// =================================
+
+const aiForm = document.getElementById("aiForm");
+const aiSubmitButton = document.getElementById("aiSubmitButton");
+const aiButtonText = document.getElementById("aiButtonText");
+const aiStatus = document.getElementById("aiStatus");
+const aiResults = document.getElementById("aiResults");
+
+aiForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const productName = document.getElementById("aiProductName").value.trim();
+    const budget = document.getElementById("aiBudget").value.trim() || "Not specified";
+    const usage = document.getElementById("aiUsage").value.trim() || "General use";
+
+    if (!productName) return;
+
+    aiSubmitButton.disabled = true;
+    aiButtonText.textContent = "Evaluating...";
+    aiStatus.textContent = "✳ DECIDIFY AI is analysing your product. This may take a few moments.";
+    aiStatus.classList.remove("hidden");
+    aiResults.classList.add("hidden");
+
+    try {
+        const response = await fetch(`${API_URL}/api/evaluate`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                product_name: productName,
+                budget: budget,
+                usage: usage
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "Evaluation failed. Please try again.");
+        }
+
+        const result = data.evaluation;
+
+        document.getElementById("resultProductName").textContent = result.product_name || productName;
+        document.getElementById("resultVerdict").textContent = result.overall_verdict || "Not available.";
+        document.getElementById("resultPerformance").textContent = result.performance || "Not available.";
+        document.getElementById("resultCamera").textContent = result.camera || "Not available.";
+        document.getElementById("resultBattery").textContent = result.battery || "Not available.";
+        document.getElementById("resultDisplay").textContent = result.display || "Not available.";
+        document.getElementById("resultValue").textContent = result.value_for_money || "Not available.";
+        document.getElementById("resultRecommendation").textContent = result.recommendation || "Not available.";
+        document.getElementById("resultLimitations").textContent = result.information_limitations || "";
+
+        function renderList(elementId, items) {
+            const list = document.getElementById(elementId);
+            list.replaceChildren();
+
+            (Array.isArray(items) ? items : []).forEach(item => {
+                const li = document.createElement("li");
+                li.textContent = item;
+                list.appendChild(li);
+            });
+        }
+
+        renderList("resultPros", result.pros);
+        renderList("resultCons", result.cons);
+
+        aiResults.classList.remove("hidden");
+        aiStatus.textContent = "✓ Evaluation completed successfully.";
+
+        aiResults.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    } catch (error) {
+        console.error("DECIDIFY evaluation error:", error);
+        aiStatus.textContent = "Unable to evaluate this product right now. " + error.message;
+    } finally {
+        aiSubmitButton.disabled = false;
+        aiButtonText.textContent = "Evaluate this product";
+    }
+});
