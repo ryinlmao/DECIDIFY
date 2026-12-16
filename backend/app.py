@@ -217,6 +217,10 @@ def evaluate_product():
     budget = data.get("budget", "Not specified")
     usage = data.get("usage", "General use")
 
+    product_description = data.get("product_description", "")
+    extracted_price = data.get("extracted_price", "Not available")
+    product_url = data.get("product_url", "")
+
     if not product_name:
         return jsonify({
             "error": "Please provide a product name."
