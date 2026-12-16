@@ -215,6 +215,7 @@ async function checkBackend() {
 checkBackend();
 
 
+
 // =================================
 // DECIDIFY AI PRODUCT EVALUATOR
 // =================================
@@ -226,7 +227,7 @@ if (aiForm) {
         event.preventDefault();
         event.stopPropagation();
 
-        const productName = document.getElementById("aiProductName").value.trim();
+        const productInput = document.getElementById("aiProductName").value.trim();
         const budget = document.getElementById("aiBudget").value.trim() || "Not specified";
         const usage = document.getElementById("aiUsage").value.trim() || "General use";
 
@@ -235,15 +236,64 @@ if (aiForm) {
         const aiStatus = document.getElementById("aiStatus");
         const aiResults = document.getElementById("aiResults");
 
-        if (!productName) return;
+        if (!productInput) return;
 
         aiSubmitButton.disabled = true;
-        aiButtonText.textContent = "Evaluating...";
-        aiStatus.textContent = "DECIDIFY AI is analysing your product...";
+        aiButtonText.textContent = "Processing...";
         aiStatus.classList.remove("hidden");
         aiResults.classList.add("hidden");
 
         try {
+            let productName = productInput;
+            let productDescription = "";
+            let extractedPrice = "Not available";
+            let productUrl = "";
+
+            // STEP 1: Detect whether the user entered a URL
+
+            const isUrl = /^https?:\/\//i.test(productInput);
+
+            if (isUrl) {
+
+                aiStatus.textContent = "Extracting product information...";
+
+                const extractResponse = await fetch(`${API_URL}/api/extract`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        url: productInput
+                    })
+                });
+
+                const extractedData = await extractResponse.json();
+
+                if (!extractResponse.ok || !extractedData.success) {
+                    throw new Error(
+                        extractedData.error || "Could not extract product information."
+                    );
+                }
+
+                const product = extractedData.product;
+
+                productName = product.name;
+                productDescription = product.description || "";
+                extractedPrice = product.price || "Not available";
+                productUrl = product.url || productInput;
+
+                aiStatus.textContent = "Product extracted! DECIDIFY AI is analysing it...";
+
+            } else {
+
+                aiStatus.textContent = "DECIDIFY AI is analysing your product...";
+
+            }
+
+            // STEP 2: Send product information to AI
+
+            aiButtonText.textContent = "Analysing...";
+
             const response = await fetch(`${API_URL}/api/evaluate`, {
                 method: "POST",
                 headers: {
@@ -251,6 +301,9 @@ if (aiForm) {
                 },
                 body: JSON.stringify({
                     product_name: productName,
+                    product_description: productDescription,
+                    extracted_price: extractedPrice,
+                    product_url: productUrl,
                     budget: budget,
                     usage: usage
                 })
@@ -262,17 +315,36 @@ if (aiForm) {
                 throw new Error(data.error || "Evaluation failed.");
             }
 
+            // STEP 3: Display AI evaluation
+
             const result = data.evaluation;
 
-            document.getElementById("resultProductName").textContent = result.product_name || productName;
-            document.getElementById("resultVerdict").textContent = result.overall_verdict || "Not available.";
-            document.getElementById("resultPerformance").textContent = result.performance || "Not available.";
-            document.getElementById("resultCamera").textContent = result.camera || "Not available.";
-            document.getElementById("resultBattery").textContent = result.battery || "Not available.";
-            document.getElementById("resultDisplay").textContent = result.display || "Not available.";
-            document.getElementById("resultValue").textContent = result.value_for_money || "Not available.";
-            document.getElementById("resultRecommendation").textContent = result.recommendation || "Not available.";
-            document.getElementById("resultLimitations").textContent = result.information_limitations || "";
+            document.getElementById("resultProductName").textContent =
+                result.product_name || productName;
+
+            document.getElementById("resultVerdict").textContent =
+                result.overall_verdict || "Not available.";
+
+            document.getElementById("resultPerformance").textContent =
+                result.performance || "Not available.";
+
+            document.getElementById("resultCamera").textContent =
+                result.camera || "Not available.";
+
+            document.getElementById("resultBattery").textContent =
+                result.battery || "Not available.";
+
+            document.getElementById("resultDisplay").textContent =
+                result.display || "Not available.";
+
+            document.getElementById("resultValue").textContent =
+                result.value_for_money || "Not available.";
+
+            document.getElementById("resultRecommendation").textContent =
+                result.recommendation || "Not available.";
+
+            document.getElementById("resultLimitations").textContent =
+                result.information_limitations || "";
 
             function renderList(elementId, items) {
                 const list = document.getElementById(elementId);
@@ -297,12 +369,17 @@ if (aiForm) {
             });
 
         } catch (error) {
+
             console.error("DECIDIFY evaluation error:", error);
+
             aiStatus.textContent = "Evaluation failed: " + error.message;
 
         } finally {
+
             aiSubmitButton.disabled = false;
             aiButtonText.textContent = "Evaluate this product";
+
         }
     });
 }
+
