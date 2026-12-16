@@ -243,7 +243,17 @@ Your task is to help users make informed purchasing
 decisions.
 
 PRODUCT:
+PRODUCT:
 {product_name}
+
+PRODUCT DESCRIPTION:
+{product_description}
+
+EXTRACTED STORE PRICE:
+{extracted_price}
+
+PRODUCT URL:
+{product_url}
 
 USER BUDGET:
 {budget}
