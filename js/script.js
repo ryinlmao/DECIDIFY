@@ -172,6 +172,30 @@ document.getElementById("resetFilters").addEventListener("click", () => {
 document.getElementById("clearCompare").addEventListener("click", () => {
   selectedIds = [];
   renderProducts();
+  
+// DECIDIFY backend connection
+const API_URL = "https://decidify-backend.onrender.com";
+
+async function checkBackend() {
+    try {
+        const response = await fetch(`${API_URL}/api/health`);
+
+        if (!response.ok) {
+            throw new Error("Backend response error");
+        }
+
+        const data = await response.json();
+
+        console.log("DECIDIFY Backend Connected!");
+        console.log("Backend Status:", data.status);
+
+    } catch (error) {
+        console.error("Backend connection failed:", error);
+    }
+}
+
+checkBackend();
+
   updateCompareDock();
 });
 
