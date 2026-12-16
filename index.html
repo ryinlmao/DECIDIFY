@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DECIDIFY helps you compare tech products and make smarter buying decisions.">
+  <title>DECIDIFY — Choose Smarter. Choose Better.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="announcement">A smarter way to choose your next tech purchase <span>✳</span></div>
+
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="DECIDIFY home">
+      <span class="brand-mark">D</span>
+      <span>DECIDIFY</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#home">Home</a>
+      <a class="nav-link" href="#explore">Explore</a>
+      <a class="nav-link" href="#how-it-works">How it works</a>
+      <a class="nav-link" href="#about">About</a>
+    </nav>
+
+    <a class="header-cta" href="#explore">Find your match <span>↗</span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+  </header>
+
+  <main>
+    <section class="hero section-shell" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> THE SMARTER WAY TO SHOP TECH</div>
+        <h1>Less guessing.<br><span>More deciding.</span></h1>
+        <p class="hero-description">Too many options, not enough clarity. DECIDIFY helps you compare tech, understand what matters and choose what actually fits your needs.</p>
+
+        <form class="search-box" id="heroSearch">
+          <span class="search-icon">⌕</span>
+          <input id="heroSearchInput" type="search" placeholder="Try “best phone under ₹40,000”" aria-label="Search products">
+          <button type="submit">Explore <span>→</span></button>
+        </form>
+
+        <div class="popular-searches">
+          <span>Popular:</span>
+          <button class="quick-search" data-search="smartphone">Smartphones</button>
+          <button class="quick-search" data-search="laptop">Laptops</button>
+          <button class="quick-search" data-search="headphones">Headphones</button>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Product comparison preview">
+        <div class="visual-orbit orbit-one"></div>
+        <div class="visual-orbit orbit-two"></div>
+        <div class="floating-tag tag-top"><span class="tag-dot"></span> YOUR NEEDS, FIRST</div>
+        <div class="comparison-preview">
+          <div class="preview-topline"><span>DECIDIFY / INSIGHT</span><span class="live-indicator">● LIVE PREVIEW</span></div>
+          <div class="preview-product-row">
+            <div class="preview-device phone-device"><div class="phone-screen"></div></div>
+            <div class="preview-vs">VS</div>
+            <div class="preview-device phone-device phone-device-two"><div class="phone-screen"></div></div>
+          </div>
+          <div class="preview-caption">
+            <div><span class="muted-label">COMPARISON</span><strong>Find your better fit.</strong></div>
+            <div class="preview-score"><span>AI</span><b>+</b></div>
+          </div>
+          <div class="preview-bars">
+            <div class="bar-line"><span>Performance</span><i><b style="width:88%"></b></i></div>
+            <div class="bar-line"><span>Value</span><i><b style="width:74%"></b></i></div>
+            <div class="bar-line"><span>Battery</span><i><b style="width:92%"></b></i></div>
+          </div>
+        </div>
+        <div class="floating-tag tag-bottom">✳ BUILT AROUND YOU</div>
+      </div>
+    </section>
+
+    <section class="trust-strip section-shell">
+      <span>MADE FOR BETTER DECISIONS</span>
+      <div><i>01</i> Compare what matters</div>
+      <div><i>02</i> Understand the trade-offs</div>
+      <div><i>03</i> Choose with confidence</div>
+    </section>
+
+    <section class="catalog-section section-shell" id="explore">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">THE PRODUCT LIBRARY</div>
+          <h2>Find your next <span>upgrade.</span></h2>
+          <p>Explore products and shortlist the ones worth your attention.</p>
+        </div>
+        <div class="catalog-count"><strong id="productCount">06</strong><span>PRODUCTS TO EXPLORE</span></div>
+      </div>
+
+      <div class="catalog-controls">
+        <div class="category-tabs" id="categoryTabs">
+          <button class="category-tab selected" data-category="All">All products</button>
+          <button class="category-tab" data-category="Smartphones">Smartphones</button>
+          <button class="category-tab" data-category="Laptops">Laptops</button>
+          <button class="category-tab" data-category="Headphones">Headphones</button>
+        </div>
+        <label class="catalog-search"><span>⌕</span><input id="catalogSearch" type="search" placeholder="Search products..."></label>
+      </div>
+
+      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+      <div class="empty-state hidden" id="emptyState">
+        <div>⌕</div><h3>No products found</h3><p>Try another search or category.</p>
+        <button class="text-button" id="resetFilters">Clear filters ↗</button>
+      </div>
+    </section>
+
+    <section class="how-section" id="how-it-works">
+      <div class="section-shell how-inner">
+        <div class="eyebrow">A BETTER WAY TO DECIDE</div>
+        <h2>From overwhelmed<br>to <span>100% sure.</span></h2>
+        <div class="steps-grid">
+          <article class="step-card"><span class="step-number">01 / DISCOVER</span><div class="step-icon">⌕</div><h3>Find your options.</h3><p>Browse products by category, explore specifications and build your shortlist.</p></article>
+          <article class="step-card"><span class="step-number">02 / COMPARE</span><div class="step-icon">⇄</div><h3>See the difference.</h3><p>Put your shortlisted products side by side and understand their strengths.</p></article>
+          <article class="step-card"><span class="step-number">03 / DECIDE</span><div class="step-icon">✳</div><h3>Choose with clarity.</h3><p>Get an AI-assisted evaluation based on the things that matter to you.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-section section-shell" id="about">
+      <div>
+        <div class="eyebrow">DECIDIFY / YOUR NEXT DECISION</div>
+        <h2>Good choices start<br>with <span>good clarity.</span></h2>
+      </div>
+      <a href="#explore" class="closing-link">Explore products <span>↗</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer section-shell">
+    <a class="brand" href="#"><span class="brand-mark">D</span><span>DECIDIFY</span></a>
+    <span>Choose smarter. Choose better.</span>
+    <span>© <span id="year"></span> DECIDIFY</span>
+  </footer>
+
+  <div class="compare-dock hidden" id="compareDock">
+    <div class="dock-copy"><strong id="compareCount">0 products selected</strong><span>Select up to 3 products to compare.</span></div>
+    <div class="dock-actions"><button class="clear-button" id="clearCompare">Clear</button><button class="compare-button" id="compareButton" disabled>Compare now <span>→</span></button></div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="compare-modal">
+      <div class="modal-header"><div><div class="eyebrow">SIDE-BY-SIDE</div><h2 id="modalTitle">Your comparison.</h2></div><button class="modal-close" id="closeModal" aria-label="Close comparison">×</button></div>
+      <div id="comparisonContent" class="comparison-content"></div>
+      <p class="demo-note">Demo catalogue: prices and specifications are sample data and should be verified before purchase.</p>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
