@@ -176,10 +176,21 @@ def extract_product():
             "error": "The product website took too long to respond."
         }), 504
 
-    except requests.exceptions.RequestException:
-        return jsonify({
-            "error": "Unable to access this product page. Please try again."
-        }), 502
+    except requests.exceptions.RequestException as error:
+
+    upstream_status = getattr(
+        getattr(error, "response", None),
+        "status_code",
+        None
+    )
+
+    app.logger.exception("Flipkart product extraction request failed")
+
+    return jsonify({
+        "error": "Unable to access the product website.",
+        "upstream_status": upstream_status,
+        "details": str(error)[:300]
+    }), 502
 
     except Exception:
         app.logger.exception("Product extraction failed")
