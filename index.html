@@ -110,6 +110,113 @@
       </div>
     </section>
 
+<section class="ai-section section-shell" id="ai-evaluator">
+  <div class="ai-heading">
+    <div>
+      <div class="eyebrow">DECIDIFY INTELLIGENCE</div>
+      <h2>Let AI help you <span>decide.</span></h2>
+      <p>Tell us what you're considering. Get an evaluation based on your needs.</p>
+    </div>
+    <div class="ai-badge">✳ GEMINI AI POWERED</div>
+  </div>
+
+  <form id="aiForm" class="ai-form">
+    <div class="ai-input-group">
+      <label for="aiProductName">PRODUCT NAME</label>
+      <input
+        type="text"
+        id="aiProductName"
+        placeholder="e.g. iPhone 17, Sony WH-1000XM5"
+        maxlength="150"
+        required
+      >
+    </div>
+
+    <div class="ai-input-row">
+      <div class="ai-input-group">
+        <label for="aiBudget">YOUR BUDGET</label>
+        <input
+          type="text"
+          id="aiBudget"
+          placeholder="e.g. ₹80,000"
+        >
+      </div>
+
+      <div class="ai-input-group">
+        <label for="aiUsage">INTENDED USAGE</label>
+        <input
+          type="text"
+          id="aiUsage"
+          placeholder="e.g. Gaming, photography"
+        >
+      </div>
+    </div>
+
+    <button type="submit" id="aiSubmitButton" class="ai-submit">
+      <span id="aiButtonText">Evaluate this product</span>
+      <span>→</span>
+    </button>
+  </form>
+
+  <div id="aiStatus" class="ai-status hidden" role="status"></div>
+
+  <div id="aiResults" class="ai-results hidden" aria-live="polite">
+    <div class="ai-result-header">
+      <div>
+        <div class="eyebrow">YOUR DECIDIFY REPORT</div>
+        <h3 id="resultProductName">Product evaluation</h3>
+      </div>
+      <span class="ai-result-tag">AI ANALYSIS</span>
+    </div>
+
+    <div class="ai-verdict">
+      <span class="muted-label">OVERALL VERDICT</span>
+      <p id="resultVerdict"></p>
+    </div>
+
+    <div class="ai-analysis-grid">
+      <article class="ai-analysis-card">
+        <h4>Performance</h4>
+        <p id="resultPerformance"></p>
+      </article>
+      <article class="ai-analysis-card">
+        <h4>Display</h4>
+        <p id="resultDisplay"></p>
+      </article>
+      <article class="ai-analysis-card">
+        <h4>Camera</h4>
+        <p id="resultCamera"></p>
+      </article>
+      <article class="ai-analysis-card">
+        <h4>Battery</h4>
+        <p id="resultBattery"></p>
+      </article>
+      <article class="ai-analysis-card">
+        <h4>Value for money</h4>
+        <p id="resultValue"></p>
+      </article>
+    </div>
+
+    <div class="ai-pros-cons">
+      <div class="ai-list-card">
+        <h4>＋ Advantages</h4>
+        <ul id="resultPros"></ul>
+      </div>
+      <div class="ai-list-card">
+        <h4>－ Disadvantages</h4>
+        <ul id="resultCons"></ul>
+      </div>
+    </div>
+
+    <div class="ai-recommendation">
+      <span class="muted-label">DECIDIFY RECOMMENDATION</span>
+      <p id="resultRecommendation"></p>
+    </div>
+
+    <p id="resultLimitations" class="ai-limitations"></p>
+  </div>
+</section>
+
     <section class="how-section" id="how-it-works">
       <div class="section-shell how-inner">
         <div class="eyebrow">A BETTER WAY TO DECIDE</div>
