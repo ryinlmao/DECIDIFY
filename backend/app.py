@@ -2,6 +2,7 @@
 import os
 import json
 import time
+import traceback
 
 from flask import Flask, jsonify, request
 from flask_cors import CORS
@@ -31,12 +32,13 @@ def health():
     return jsonify({"status": "healthy"})
 
 
-def generate_with_retry(client, contents, config):
+def generate_with_retry(client, prompt, config):
+
     for attempt in range(3):
         try:
             return client.models.generate_content(
                 model=MODEL_NAME,
-                contents=contents,
+                contents=prompt,
                 config=config
             )
 
@@ -53,7 +55,12 @@ def generate_with_retry(client, contents, config):
                 raise
 
             wait_time = 2 ** (attempt + 1)
-            print(f"Gemini retrying in {wait_time} seconds...")
+
+            print(
+                f"Gemini temporarily unavailable. "
+                f"Retrying in {wait_time} seconds..."
+            )
+
             time.sleep(wait_time)
 
 
@@ -84,68 +91,15 @@ def evaluate_product():
         }), 400
 
     try:
+
         client = genai.Client(api_key=api_key)
 
-        # STEP 1: Research current product information
+        prompt = f"""
+You are DECIDIFY, an honest and careful technology
+product evaluator.
 
-        research_prompt = f"""
-You are the research assistant for DECIDIFY.
-
-Research this product using Google Search:
-
-Product: {product_name}
-User budget: {budget}
-Intended usage: {usage}
-
-Find reliable, current information about:
-
-1. Official product specifications.
-2. Release date and availability.
-3. Current Indian pricing, if available.
-4. Performance and hardware.
-5. Display, camera and battery details.
-6. Known limitations and common issues.
-7. Official manufacturer information.
-
-IMPORTANT RULES:
-
-- Prioritise official manufacturer websites.
-- Use reputable technology publications when necessary.
-- Never invent specifications, prices or release dates.
-- Distinguish confirmed facts from rumours and estimates.
-- If information cannot be verified, explicitly say unknown.
-- Do not assume a product is unreleased just because
-  information is missing.
-- Do not confuse different generations or variants.
-
-Return a clear research summary with source URLs where available.
-"""
-
-        research_response = generate_with_retry(
-            client,
-            research_prompt,
-            types.GenerateContentConfig(
-                tools=[
-                    types.Tool(
-                        google_search=types.GoogleSearch()
-                    )
-                ]
-            )
-        )
-
-        research_data = research_response.text or ""
-
-        if not research_data.strip():
-            raise ValueError("Product research returned an empty response.")
-
-        print("Product research completed.")
-
-        # STEP 2: Generate structured evaluation
-
-        evaluation_prompt = f"""
-You are DECIDIFY, an honest technology product evaluator.
-
-Evaluate the product using the research provided below.
+Your task is to help users make informed purchasing
+decisions.
 
 PRODUCT:
 {product_name}
@@ -156,51 +110,100 @@ USER BUDGET:
 INTENDED USAGE:
 {usage}
 
-CURRENT PRODUCT RESEARCH:
-{research_data}
+IMPORTANT ACCURACY RULES:
 
-STRICT ACCURACY RULES:
+1. Never invent product specifications, prices,
+   benchmarks, ratings or release dates.
 
-1. Treat the research above as your primary source of facts.
-2. Never invent specifications, prices, benchmarks or ratings.
-3. Never describe a released product as unreleased.
-4. Do not mix specifications from different models or variants.
-5. Clearly identify information that is unknown or unverified.
-6. If Indian pricing is unavailable, say so.
+2. Never confuse different product generations,
+   variants or configurations.
+
+3. Do not describe a released product as unreleased.
+
+4. Use your existing knowledge carefully.
+   If you are unsure about a fact, say it is unverified.
+
+5. Never present rumours or predictions as confirmed facts.
+
+6. Do not claim to have checked live prices or
+   current availability.
+
 7. Consider the user's budget and intended usage.
-8. Give balanced advantages and disadvantages.
-9. Do not make unsupported claims about product quality.
-10. If research is insufficient, clearly explain the limitations.
-11. Never pretend that an estimate is an official specification.
 
-Write a practical and balanced buying recommendation.
+8. Explain genuine advantages and disadvantages.
+
+9. If a specification is unknown, clearly state that
+   it could not be verified.
+
+10. Do not automatically recommend the product.
+    Give an honest buying recommendation.
+
+11. If information may be outdated, disclose that limitation.
+
+EVALUATION REQUIREMENTS:
+
+- Product identity and general information.
+- Performance and suitability.
+- Display quality.
+- Camera quality, if applicable.
+- Battery life, if applicable.
+- Value for money.
+- Advantages and disadvantages.
+- Final buying recommendation.
+
+Keep the language simple, clear and useful.
+
+Return a balanced evaluation in the requested
+JSON structure.
 """
 
         response = generate_with_retry(
             client,
-            evaluation_prompt,
+            prompt,
             types.GenerateContentConfig(
                 response_mime_type="application/json",
                 response_schema={
                     "type": "OBJECT",
                     "properties": {
-                        "product_name": {"type": "STRING"},
-                        "overall_verdict": {"type": "STRING"},
-                        "performance": {"type": "STRING"},
-                        "camera": {"type": "STRING"},
-                        "battery": {"type": "STRING"},
-                        "display": {"type": "STRING"},
-                        "value_for_money": {"type": "STRING"},
+                        "product_name": {
+                            "type": "STRING"
+                        },
+                        "overall_verdict": {
+                            "type": "STRING"
+                        },
+                        "performance": {
+                            "type": "STRING"
+                        },
+                        "camera": {
+                            "type": "STRING"
+                        },
+                        "battery": {
+                            "type": "STRING"
+                        },
+                        "display": {
+                            "type": "STRING"
+                        },
+                        "value_for_money": {
+                            "type": "STRING"
+                        },
                         "pros": {
                             "type": "ARRAY",
-                            "items": {"type": "STRING"}
+                            "items": {
+                                "type": "STRING"
+                            }
                         },
                         "cons": {
                             "type": "ARRAY",
-                            "items": {"type": "STRING"}
+                            "items": {
+                                "type": "STRING"
+                            }
                         },
-                        "recommendation": {"type": "STRING"},
-                        "information_limitations": {"type": "STRING"}
+                        "recommendation": {
+                            "type": "STRING"
+                        },
+                        "information_limitations": {
+                            "type": "STRING"
+                        }
                     },
                     "required": [
                         "product_name",
@@ -219,9 +222,12 @@ Write a practical and balanced buying recommendation.
             )
         )
 
+        if not response.text:
+            raise ValueError("Gemini returned an empty response.")
+
         result = json.loads(response.text)
 
-        print("Product evaluation completed.")
+        print("DECIDIFY evaluation completed successfully.")
 
         return jsonify({
             "success": True,
@@ -229,10 +235,16 @@ Write a practical and balanced buying recommendation.
         })
 
     except Exception as error:
-        import traceback
+
+        error_message = str(error)
 
         print("Gemini error:", repr(error))
         traceback.print_exc()
+
+        if "429" in error_message or "RESOURCE_EXHAUSTED" in error_message:
+            return jsonify({
+                "error": "Gemini API quota exceeded. Please try again later."
+            }), 429
 
         return jsonify({
             "error": "Unable to evaluate this product right now. Please try again."
