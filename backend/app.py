@@ -64,6 +64,129 @@ def generate_with_retry(client, prompt, config):
             time.sleep(wait_time)
 
 
+from urllib.parse import urlparse
+import requests
+from bs4 import BeautifulSoup
+
+
+@app.route("/api/extract", methods=["POST"])
+def extract_product():
+
+    data = request.get_json(silent=True) or {}
+    product_url = data.get("url", "").strip()
+
+    if not product_url:
+        return jsonify({"error": "Please provide a product URL."}), 400
+
+    parsed = urlparse(product_url)
+    hostname = (parsed.hostname or "").lower()
+
+    allowed_domains = [
+        "amazon.in", "www.amazon.in",
+        "amazon.com", "www.amazon.com",
+        "flipkart.com", "www.flipkart.com"
+    ]
+
+    if not any(
+        hostname == domain or hostname.endswith("." + domain)
+        for domain in allowed_domains
+    ):
+        return jsonify({
+            "error": "Currently, only Amazon and Flipkart links are supported."
+        }), 400
+
+    if parsed.scheme != "https":
+        return jsonify({"error": "Please use a secure HTTPS product link."}), 400
+
+    try:
+        response = requests.get(
+            product_url,
+            headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                    "AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
+                )
+            },
+            timeout=15,
+            allow_redirects=True
+        )
+
+        response.raise_for_status()
+
+        final_host = (urlparse(response.url).hostname or "").lower()
+
+        if not any(
+            final_host == domain or final_host.endswith("." + domain)
+            for domain in allowed_domains
+        ):
+            return jsonify({
+                "error": "The product link redirected to an unsupported website."
+            }), 400
+
+        soup = BeautifulSoup(response.text, "html.parser")
+
+        def get_meta(*selectors):
+            for selector in selectors:
+                tag = soup.select_one(selector)
+                if tag:
+                    value = tag.get("content") or tag.get_text(" ", strip=True)
+                    if value:
+                        return value.strip()
+            return ""
+
+        product_name = get_meta(
+            'meta[property="og:title"]',
+            'meta[name="title"]',
+            '#productTitle'
+        )
+
+        product_image = get_meta(
+            'meta[property="og:image"]'
+        )
+
+        product_price = get_meta(
+            'meta[property="product:price:amount"]',
+            'meta[property="og:price:amount"]',
+            '.a-price .a-offscreen'
+        )
+
+        description = get_meta(
+            'meta[property="og:description"]',
+            'meta[name="description"]'
+        )
+
+        if not product_name:
+            return jsonify({
+                "error": "We couldn't read this product page. The store may be blocking automated access. Try another link or enter the product name manually."
+            }), 422
+
+        return jsonify({
+            "success": True,
+            "product": {
+                "name": product_name,
+                "price": product_price or "Not available",
+                "image": product_image,
+                "description": description,
+                "url": response.url
+            }
+        })
+
+    except requests.exceptions.Timeout:
+        return jsonify({
+            "error": "The product website took too long to respond."
+        }), 504
+
+    except requests.exceptions.RequestException:
+        return jsonify({
+            "error": "Unable to access this product page. Please try again."
+        }), 502
+
+    except Exception:
+        app.logger.exception("Product extraction failed")
+        return jsonify({
+            "error": "Something went wrong while extracting product information."
+        }), 500
+
 @app.route("/api/evaluate", methods=["POST"])
 def evaluate_product():
 
