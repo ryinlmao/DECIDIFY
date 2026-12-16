@@ -147,7 +147,9 @@ Return a balanced evaluation.
         })
 
     except Exception as error:
-        print("Gemini error:", str(error))
+        import traceback
+        print("Gemini error:", repr(error))
+        traceback.print_exc()
 
         return jsonify({
             "error": "Unable to evaluate this product right now. Please try again."
