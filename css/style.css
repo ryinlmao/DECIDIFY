@@ -438,3 +438,42 @@ button { cursor: pointer; }
     padding-bottom: 65px;
   }
 }
+
+/* AI Evaluation Loading Bar */
+
+#aiSubmitButton {
+    position: relative;
+    overflow: hidden;
+}
+
+#aiSubmitButton.is-loading {
+    cursor: wait;
+    opacity: 0.9;
+}
+
+#aiSubmitButton.is-loading::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    width: 35%;
+    background: #c7f36b;
+    animation: evaluationLoading 1.2s ease-in-out infinite;
+}
+
+@keyframes evaluationLoading {
+    0% {
+        transform: translateX(-110%);
+    }
+    100% {
+        transform: translateX(310%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #aiSubmitButton.is-loading::after {
+        animation: none;
+        width: 100%;
+    }
+}
