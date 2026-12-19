@@ -1,13 +1,9 @@
-
 import os
 import json
-import time
-import traceback
+import requests
 
 from flask import Flask, jsonify, request
 from flask_cors import CORS
-from google import genai
-from google.genai import types
 
 app = Flask(__name__)
 
@@ -15,7 +11,8 @@ CORS(app, origins=[
     "https://ryinlmao.github.io"
 ])
 
-MODEL_NAME = "gemini-3.8-flash"
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+MODEL_NAME = "openrouter/free"
 
 
 @app.route("/")
@@ -30,38 +27,6 @@ def home():
 @app.route("/api/health")
 def health():
     return jsonify({"status": "healthy"})
-
-
-def generate_with_retry(client, prompt, config):
-
-    for attempt in range(3):
-        try:
-            return client.models.generate_content(
-                model=MODEL_NAME,
-                contents=prompt,
-                config=config
-            )
-
-        except Exception as error:
-            error_message = str(error)
-
-            if (
-                "503" not in error_message
-                and "UNAVAILABLE" not in error_message
-            ):
-                raise
-
-            if attempt == 2:
-                raise
-
-            wait_time = 2 ** (attempt + 1)
-
-            print(
-                f"Gemini temporarily unavailable. "
-                f"Retrying in {wait_time} seconds..."
-            )
-
-            time.sleep(wait_time)
 
 
 from urllib.parse import urlparse
