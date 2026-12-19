@@ -344,6 +344,7 @@ The JSON must contain these fields:
 
         return jsonify({
             "error": "Unable to evaluate this product right now. Please try again."
+        }), 500
 
 
 if __name__ == "__main__":
