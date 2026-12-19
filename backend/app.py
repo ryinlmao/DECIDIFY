@@ -345,7 +345,7 @@ The JSON must contain exactly these fields:
                 ],
 
                 "temperature": 0.2,
-                "max_tokens": 2000
+                "max_tokens": 5000
             },
 
             timeout=90
