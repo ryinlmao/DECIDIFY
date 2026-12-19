@@ -1,9 +1,18 @@
+
 import os
 import json
-import requests
+import logging
+from urllib.parse import urlparse
 
+import requests
+from bs4 import BeautifulSoup
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+
+
+# =================================
+# DECIDIFY BACKEND CONFIGURATION
+# =================================
 
 app = Flask(__name__)
 
@@ -14,6 +23,10 @@ CORS(app, origins=[
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 MODEL_NAME = "openrouter/free"
 
+
+# =================================
+# HOME AND HEALTH ROUTES
+# =================================
 
 @app.route("/")
 def home():
@@ -26,13 +39,14 @@ def home():
 
 @app.route("/api/health")
 def health():
-    return jsonify({"status": "healthy"})
+    return jsonify({
+        "status": "healthy"
+    })
 
 
-from urllib.parse import urlparse
-import requests
-from bs4 import BeautifulSoup
-
+# =================================
+# PRODUCT INFORMATION EXTRACTION
+# =================================
 
 @app.route("/api/extract", methods=["POST"])
 def extract_product():
@@ -41,15 +55,20 @@ def extract_product():
     product_url = data.get("url", "").strip()
 
     if not product_url:
-        return jsonify({"error": "Please provide a product URL."}), 400
+        return jsonify({
+            "error": "Please provide a product URL."
+        }), 400
 
     parsed = urlparse(product_url)
     hostname = (parsed.hostname or "").lower()
 
     allowed_domains = [
-        "amazon.in", "www.amazon.in",
-        "amazon.com", "www.amazon.com",
-        "flipkart.com", "www.flipkart.com"
+        "amazon.in",
+        "www.amazon.in",
+        "amazon.com",
+        "www.amazon.com",
+        "flipkart.com",
+        "www.flipkart.com"
     ]
 
     if not any(
@@ -61,7 +80,9 @@ def extract_product():
         }), 400
 
     if parsed.scheme != "https":
-        return jsonify({"error": "Please use a secure HTTPS product link."}), 400
+        return jsonify({
+            "error": "Please use a secure HTTPS product link."
+        }), 400
 
     try:
         response = requests.get(
@@ -78,7 +99,9 @@ def extract_product():
 
         response.raise_for_status()
 
-        final_host = (urlparse(response.url).hostname or "").lower()
+        final_host = (
+            urlparse(response.url).hostname or ""
+        ).lower()
 
         if not any(
             final_host == domain or final_host.endswith("." + domain)
@@ -93,10 +116,16 @@ def extract_product():
         def get_meta(*selectors):
             for selector in selectors:
                 tag = soup.select_one(selector)
+
                 if tag:
-                    value = tag.get("content") or tag.get_text(" ", strip=True)
+                    value = (
+                        tag.get("content")
+                        or tag.get_text(" ", strip=True)
+                    )
+
                     if value:
                         return value.strip()
+
             return ""
 
         product_name = get_meta(
@@ -122,7 +151,11 @@ def extract_product():
 
         if not product_name:
             return jsonify({
-                "error": "We couldn't read this product page. The store may be blocking automated access. Try another link or enter the product name manually."
+                "error": (
+                    "We couldn't read this product page. "
+                    "The store may be blocking automated access. "
+                    "Try another link or enter the product name manually."
+                )
             }), 422
 
         return jsonify({
@@ -141,8 +174,8 @@ def extract_product():
             "error": "The product website took too long to respond."
         }), 504
 
-    
     except requests.exceptions.RequestException as error:
+
         upstream_status = getattr(
             getattr(error, "response", None),
             "status_code",
@@ -150,7 +183,7 @@ def extract_product():
         )
 
         app.logger.exception(
-            "Flipkart product extraction request failed"
+            "Product extraction request failed"
         )
 
         return jsonify({
@@ -159,12 +192,17 @@ def extract_product():
             "details": str(error)[:300]
         }), 502
 
-
     except Exception:
         app.logger.exception("Product extraction failed")
+
         return jsonify({
             "error": "Something went wrong while extracting product information."
         }), 500
+
+
+# =================================
+# DECIDIFY AI PRODUCT EVALUATOR
+# =================================
 
 @app.route("/api/evaluate", methods=["POST"])
 def evaluate_product():
@@ -200,78 +238,116 @@ def evaluate_product():
 You are DECIDIFY, an honest and careful technology
 product evaluator.
 
-Help users make informed purchasing decisions.
+Your task is to help users make informed purchasing
+decisions.
 
-PRODUCT: {product_name}
-PRODUCT DESCRIPTION: {product_description}
-EXTRACTED STORE PRICE: {extracted_price}
-PRODUCT URL: {product_url}
-USER BUDGET: {budget}
-INTENDED USAGE: {usage}
+PRODUCT:
+{product_name}
 
-ACCURACY RULES:
+PRODUCT DESCRIPTION:
+{product_description}
 
-1. Never invent product specifications, prices, benchmarks,
-   ratings or release dates.
-2. Never confuse different product generations or variants.
+EXTRACTED STORE PRICE:
+{extracted_price}
+
+PRODUCT URL:
+{product_url}
+
+USER BUDGET:
+{budget}
+
+INTENDED USAGE:
+{usage}
+
+IMPORTANT ACCURACY RULES:
+
+1. Never invent product specifications, prices,
+   benchmarks, ratings or release dates.
+
+2. Never confuse different product generations,
+   variants or configurations.
+
 3. Do not describe a released product as unreleased.
-4. If you are unsure about a fact, say it is unverified.
-5. Never present rumours as confirmed facts.
-6. Do not claim to have checked live prices or availability.
-7. Consider the user's budget and intended usage.
-8. Explain genuine advantages and disadvantages.
-9. Clearly state when a specification cannot be verified.
-10. Give an honest recommendation, not an automatic approval.
-11. Disclose when information may be outdated.
 
-Evaluate:
-- Product identity and general information
-- Performance and suitability
-- Display quality
-- Camera quality, if applicable
-- Battery life, if applicable
-- Value for money
-- Advantages and disadvantages
-- Final buying recommendation
+4. Use your existing knowledge carefully.
+   If you are unsure about a fact, say it is unverified.
+
+5. Never present rumours or predictions as confirmed facts.
+
+6. Do not claim to have checked live prices or
+   current availability.
+
+7. Consider the user's budget and intended usage.
+
+8. Explain genuine advantages and disadvantages.
+
+9. If a specification is unknown, clearly state that
+   it could not be verified.
+
+10. Do not automatically recommend the product.
+    Give an honest buying recommendation.
+
+11. If information may be outdated, disclose that limitation.
+
+EVALUATION REQUIREMENTS:
+
+- Product identity and general information.
+- Performance and suitability.
+- Display quality.
+- Camera quality, if applicable.
+- Battery life, if applicable.
+- Value for money.
+- Advantages and disadvantages.
+- Final buying recommendation.
 
 Keep the language simple, clear and useful.
 
-Return ONLY valid JSON. Do not use Markdown or code fences.
+Return ONLY a valid JSON object.
+Do not use Markdown or code fences.
 
-The JSON must contain these fields:
-- product_name: string
-- overall_verdict: string
-- performance: string
-- camera: string
-- battery: string
-- display: string
-- value_for_money: string
-- pros: array of strings
-- cons: array of strings
-- recommendation: string
-- information_limitations: string
+The JSON must contain exactly these fields:
+
+{{
+    "product_name": "string",
+    "overall_verdict": "string",
+    "performance": "string",
+    "camera": "string",
+    "battery": "string",
+    "display": "string",
+    "value_for_money": "string",
+    "pros": ["string"],
+    "cons": ["string"],
+    "recommendation": "string",
+    "information_limitations": "string"
+}}
 """
 
     try:
+
         response = requests.post(
             OPENROUTER_URL,
+
             headers={
                 "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
                 "HTTP-Referer": "https://ryinlmao.github.io/DECIDIFY/",
                 "X-OpenRouter-Title": "DECIDIFY"
             },
+
             json={
                 "model": MODEL_NAME,
+
                 "messages": [
                     {
                         "role": "user",
                         "content": prompt
                     }
                 ],
-                "temperature": 0.3,
-                "max_tokens": 1500
+
+                "temperature": 0.2,
+                "max_tokens": 2000
             },
+
             timeout=90
         )
 
@@ -279,21 +355,38 @@ The JSON must contain these fields:
 
         response_data = response.json()
 
-        result_text = response_data["choices"][0]["message"]["content"]
+        choices = response_data.get("choices", [])
 
+        if not choices:
+            app.logger.error(
+                "OpenRouter returned no choices: %s",
+                response_data
+            )
+
+            raise ValueError(
+                "OpenRouter did not return any model choices."
+            )
+
+        choice = choices[0]
+        message = choice.get("message", {})
+
+        result_text = message.get("content", "")
+
+        # Handle models that return content as a list.
         if isinstance(result_text, list):
+
             result_text = "".join(
                 item.get("text", "")
                 for item in result_text
                 if isinstance(item, dict)
             )
 
-                if not result_text:
-            choice = response_data.get("choices", [{}])[0]
-            message = choice.get("message", {})
+        # Diagnose empty model responses.
+        if not result_text:
 
             app.logger.error(
-                "OpenRouter empty response | Model: %s | Finish reason: %s | Message keys: %s | Usage: %s",
+                "OpenRouter empty response | Model: %s | "
+                "Finish reason: %s | Message keys: %s | Usage: %s",
                 response_data.get("model"),
                 choice.get("finish_reason"),
                 list(message.keys()),
@@ -307,10 +400,13 @@ The JSON must contain these fields:
 
         result_text = result_text.strip()
 
+        # Remove Markdown code fences if present.
         if result_text.startswith("```"):
+
             result_text = result_text.split("\n", 1)[-1]
             result_text = result_text.rsplit("```", 1)[0].strip()
 
+        # Convert model response into JSON.
         result = json.loads(result_text)
 
         required_fields = [
@@ -328,10 +424,30 @@ The JSON must contain these fields:
         ]
 
         for field in required_fields:
-            if field not in result:
-                raise ValueError(f"Missing response field: {field}")
 
-        print("DECIDIFY OpenRouter evaluation completed successfully.")
+            if field not in result:
+                raise ValueError(
+                    f"Missing response field: {field}"
+                )
+
+        if not isinstance(result["pros"], list):
+            raise ValueError("Invalid pros format.")
+
+        if not isinstance(result["cons"], list):
+            raise ValueError("Invalid cons format.")
+
+        for field in required_fields:
+            if field in ("pros", "cons"):
+                continue
+
+            if not isinstance(result[field], str):
+                raise ValueError(
+                    f"Invalid response format for {field}."
+                )
+
+        print(
+            "DECIDIFY OpenRouter evaluation completed successfully."
+        )
 
         return jsonify({
             "success": True,
@@ -339,27 +455,45 @@ The JSON must contain these fields:
         })
 
     except requests.exceptions.Timeout:
+
         return jsonify({
             "error": "OpenRouter took too long to respond. Please try again."
         }), 504
 
     except requests.exceptions.HTTPError as error:
-        status = error.response.status_code if error.response is not None else 502
 
-        app.logger.exception("OpenRouter HTTP error")
+        status = (
+            error.response.status_code
+            if error.response is not None
+            else 502
+        )
+
+        app.logger.exception(
+            "OpenRouter HTTP error"
+        )
 
         return jsonify({
-            "error": "OpenRouter request failed. Check your API key, model availability and account limits.",
+            "error": (
+                "OpenRouter request failed. "
+                "Check your API key, model availability and account limits."
+            ),
             "upstream_status": status
         }), 502
 
     except Exception:
-        app.logger.exception("DECIDIFY evaluation failed")
+
+        app.logger.exception(
+            "DECIDIFY evaluation failed"
+        )
 
         return jsonify({
             "error": "Unable to evaluate this product right now. Please try again."
         }), 500
 
+
+# =================================
+# RUN APPLICATION
+# =================================
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
