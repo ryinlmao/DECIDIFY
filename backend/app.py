@@ -288,7 +288,7 @@ The JSON must contain these fields:
                 if isinstance(item, dict)
             )
 
-        if not result_text:
+                if not result_text:
             choice = response_data.get("choices", [{}])[0]
             message = choice.get("message", {})
 
@@ -304,6 +304,62 @@ The JSON must contain these fields:
                 "OpenRouter returned empty content. "
                 f"Finish reason: {choice.get('finish_reason')}"
             )
+
+        result_text = result_text.strip()
+
+        if result_text.startswith("```"):
+            result_text = result_text.split("\n", 1)[-1]
+            result_text = result_text.rsplit("```", 1)[0].strip()
+
+        result = json.loads(result_text)
+
+        required_fields = [
+            "product_name",
+            "overall_verdict",
+            "performance",
+            "camera",
+            "battery",
+            "display",
+            "value_for_money",
+            "pros",
+            "cons",
+            "recommendation",
+            "information_limitations"
+        ]
+
+        for field in required_fields:
+            if field not in result:
+                raise ValueError(f"Missing response field: {field}")
+
+        print("DECIDIFY OpenRouter evaluation completed successfully.")
+
+        return jsonify({
+            "success": True,
+            "evaluation": result
+        })
+
+    except requests.exceptions.Timeout:
+        return jsonify({
+            "error": "OpenRouter took too long to respond. Please try again."
+        }), 504
+
+    except requests.exceptions.HTTPError as error:
+        status = error.response.status_code if error.response is not None else 502
+
+        app.logger.exception("OpenRouter HTTP error")
+
+        return jsonify({
+            "error": "OpenRouter request failed. Check your API key, model availability and account limits.",
+            "upstream_status": status
+        }), 502
+
+    except Exception:
+        app.logger.exception("DECIDIFY evaluation failed")
+
+        return jsonify({
+            "error": "Unable to evaluate this product right now. Please try again."
+        }), 500
+
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
