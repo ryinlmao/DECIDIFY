@@ -169,11 +169,11 @@ def extract_product():
 @app.route("/api/evaluate", methods=["POST"])
 def evaluate_product():
 
-    api_key = os.environ.get("GEMINI_API_KEY")
+    api_key = os.environ.get("OPENROUTER_API_KEY")
 
     if not api_key:
         return jsonify({
-            "error": "Gemini API key is not configured."
+            "error": "OpenRouter API key is not configured."
         }), 500
 
     data = request.get_json(silent=True) or {}
@@ -187,6 +187,164 @@ def evaluate_product():
     product_url = data.get("product_url", "")
 
     if not product_name:
+        return jsonify({
+            "error": "Please provide a product name."
+        }), 400
+
+    if len(product_name) > 150:
+        return jsonify({
+            "error": "Product name is too long."
+        }), 400
+
+    prompt = f"""
+You are DECIDIFY, an honest and careful technology
+product evaluator.
+
+Help users make informed purchasing decisions.
+
+PRODUCT: {product_name}
+PRODUCT DESCRIPTION: {product_description}
+EXTRACTED STORE PRICE: {extracted_price}
+PRODUCT URL: {product_url}
+USER BUDGET: {budget}
+INTENDED USAGE: {usage}
+
+ACCURACY RULES:
+
+1. Never invent product specifications, prices, benchmarks,
+   ratings or release dates.
+2. Never confuse different product generations or variants.
+3. Do not describe a released product as unreleased.
+4. If you are unsure about a fact, say it is unverified.
+5. Never present rumours as confirmed facts.
+6. Do not claim to have checked live prices or availability.
+7. Consider the user's budget and intended usage.
+8. Explain genuine advantages and disadvantages.
+9. Clearly state when a specification cannot be verified.
+10. Give an honest recommendation, not an automatic approval.
+11. Disclose when information may be outdated.
+
+Evaluate:
+- Product identity and general information
+- Performance and suitability
+- Display quality
+- Camera quality, if applicable
+- Battery life, if applicable
+- Value for money
+- Advantages and disadvantages
+- Final buying recommendation
+
+Keep the language simple, clear and useful.
+
+Return ONLY valid JSON. Do not use Markdown or code fences.
+
+The JSON must contain these fields:
+- product_name: string
+- overall_verdict: string
+- performance: string
+- camera: string
+- battery: string
+- display: string
+- value_for_money: string
+- pros: array of strings
+- cons: array of strings
+- recommendation: string
+- information_limitations: string
+"""
+
+    try:
+        response = requests.post(
+            OPENROUTER_URL,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "HTTP-Referer": "https://ryinlmao.github.io/DECIDIFY/",
+                "X-OpenRouter-Title": "DECIDIFY"
+            },
+            json={
+                "model": MODEL_NAME,
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": prompt
+                    }
+                ],
+                "temperature": 0.3,
+                "max_tokens": 1500
+            },
+            timeout=90
+        )
+
+        response.raise_for_status()
+
+        response_data = response.json()
+
+        result_text = response_data["choices"][0]["message"]["content"]
+
+        if isinstance(result_text, list):
+            result_text = "".join(
+                item.get("text", "")
+                for item in result_text
+                if isinstance(item, dict)
+            )
+
+        if not result_text:
+            raise ValueError("OpenRouter returned an empty response.")
+
+        result_text = result_text.strip()
+
+        if result_text.startswith("```"):
+            result_text = result_text.split("\n", 1)[-1]
+            result_text = result_text.rsplit("```", 1)[0].strip()
+
+        result = json.loads(result_text)
+
+        required_fields = [
+            "product_name",
+            "overall_verdict",
+            "performance",
+            "camera",
+            "battery",
+            "display",
+            "value_for_money",
+            "pros",
+            "cons",
+            "recommendation",
+            "information_limitations"
+        ]
+
+        for field in required_fields:
+            if field not in result:
+                raise ValueError(f"Missing response field: {field}")
+
+        print("DECIDIFY OpenRouter evaluation completed successfully.")
+
+        return jsonify({
+            "success": True,
+            "evaluation": result
+        })
+
+    except requests.exceptions.Timeout:
+        return jsonify({
+            "error": "OpenRouter took too long to respond. Please try again."
+        }), 504
+
+    except requests.exceptions.HTTPError as error:
+        status = error.response.status_code if error.response is not None else 502
+
+        print("OpenRouter HTTP error:", str(error))
+
+        return jsonify({
+            "error": "OpenRouter request failed. Check your API key, model availability and account limits.",
+            "upstream_status": status
+        }), 502
+
+    except Exception as error:
+        app.logger.exception("DECIDIFY evaluation failed")
+
+        return jsonify({
+            "error": "Unable to evaluate this product right now. Please try again."
+        }), 500    if not product_name:
         return jsonify({
             "error": "Please provide a product name."
         }), 400
