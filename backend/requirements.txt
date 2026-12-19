@@ -1,6 +1,5 @@
 Flask
 flask-cors
 gunicorn
-google-genai<3.0.0
 requests
 beautifulsoup4
