@@ -259,6 +259,17 @@ USER BUDGET:
 INTENDED USAGE:
 {usage}
 
+PRODUCT RELEASE AND EVALUATION RULES:
+
+- The user may enter only a product name. A shopping link is NOT required.
+- Do not reject a product simply because the user did not provide a source or product link.
+- iPhone 17 is a released product, launched in September 2025. Never classify it as unreleased.
+- Evaluate released products using your available product knowledge.
+- If a particular specification cannot be confirmed, mark that specification as unverified instead of rejecting the entire evaluation.
+- Do not invent specifications, prices, ratings, or availability.
+- Only classify a product as unreleased when there is reliable information supporting that conclusion.
+- Always attempt a useful evaluation, even when some information is unavailable.
+
 IMPORTANT ACCURACY RULES:
 
 1. Never invent product specifications, prices,
