@@ -239,7 +239,8 @@ if (aiForm) {
         if (!productInput) return;
 
         aiSubmitButton.disabled = true;
-        aiButtonText.textContent = "Processing...";
+        aiSubmitButton.classList.add("is-loading");
+        aiButtonText.textContent = "Evaluating...";
         aiStatus.classList.remove("hidden");
         aiResults.classList.add("hidden");
 
@@ -377,6 +378,7 @@ if (aiForm) {
         } finally {
 
             aiSubmitButton.disabled = false;
+            aiSubmitButton.classList.remove("is-loading");
             aiButtonText.textContent = "Evaluate this product";
 
         }
