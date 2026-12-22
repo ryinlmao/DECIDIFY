@@ -71,8 +71,34 @@
     });
   };
   vs.addEventListener("change", draw);
-  new IntersectionObserver((entries, o) => {
-    if (entries[0].isIntersecting) { vs.classList.add("in"); draw(); o.disconnect(); }
-  }, { threshold: .25 }).observe(vs);
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in");
+        draw();
+      } else {
+        entry.target.classList.remove("in");
+      }
+    });
+  }, { threshold: .2 });
+  revealObserver.observe(vs);
+
+  // Replay reveals whenever elements re-enter the viewport.
+  const revealTargets = [
+    ".trust-strip > div", ".section-heading", ".step-card",
+    ".ai-heading", ".ai-form", ".closing-section > div",
+    ".closing-link", ".product-card", ".quiz-container"
+  ];
+  const attachReveal = root => {
+    root.querySelectorAll(revealTargets.join(",")).forEach(element => {
+      if (element.dataset.revealReady) return;
+      element.dataset.revealReady = "true";
+      element.classList.add("scroll-reveal");
+      revealObserver.observe(element);
+    });
+  };
+  attachReveal(document);
+  const productObserver = new MutationObserver(() => attachReveal(grid || document));
+  if (grid) productObserver.observe(grid, { childList: true });
   draw();
 })();
