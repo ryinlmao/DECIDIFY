@@ -50,6 +50,8 @@ const products = [
   }
 ];
 
+window.products = products;
+
 let activeCategory = "All";
 let searchTerm = "";
 let selectedIds = [];
