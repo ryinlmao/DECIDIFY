@@ -73,3 +73,17 @@ DECIDIFY is an independent student project. Product information and AI-generated
 ---
 
 **DECIDIFY — Choose Smarter. Choose Better.**
+
+## Find My Match and Comparison
+The quiz scores each product in a category: 50% budget fit and 50% your priority (rating or price). Head to head compares rating and price. The catalogue uses sample data.
+
+## Architecture
+```mermaid
+flowchart LR
+  A[Browser: GitHub Pages] -->|product, budget, usage| B[Flask API on Render]
+  B -->|API key stays here| C[OpenRouter AI model]
+  C --> B --> A
+```
+
+## Screenshot
+![DECIDIFY home](screenshots/home.png)
