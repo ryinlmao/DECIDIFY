@@ -610,3 +610,18 @@ button { cursor: pointer; }
   }
 }
 
+/* Keep the comparison dialog above the floating compare dock. */
+.modal-backdrop {
+  z-index: 1200 !important;
+}
+.compare-modal {
+  position: relative;
+  z-index: 1201;
+}
+
+/* Avoid scroll/hover transform conflicts on dynamically rendered cards. */
+.product-card {
+  will-change: auto;
+  backface-visibility: hidden;
+}
+
