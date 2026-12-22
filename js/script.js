@@ -4,7 +4,7 @@ const products = [
   {
     id: 1, name: "iPhone 16", brand: "Apple", category: "Smartphones",
     price: 69900, rating: "4.6", label: "POPULAR", ratingSource: "Flipkart",
-    image: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=900&q=85",
+    image: "https://res.cloudinary.com/telia-pim/image/upload/v1725969455/pood/apple/nutitelefonid/iphone-16/sinine/128-gb/myec3hxa/apple-iphone-16-nutitelefon-sinine-eest-tagant-koos.png",
     specs: { Processor: "A18 Bionic", RAM: "8GB", Storage: "128GB", Battery: "3561 mAh", Display: "6.1-inch OLED" }
   },
   {
@@ -54,13 +54,13 @@ const products = [
   {
     id: 9, name: "MacBook Air M4", brand: "Apple", category: "Laptops",
     price: 99900, rating: null, label: "CREATOR PICK",
-    image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=85",
+    image: "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-mba13-m4-skyblue-202503?.v=WlpoUU93OHdhdkJvNmxqdWVVY1FINVUvTlk5V2lDV2FaRTlna2QycTZYRTdwcFlaRm1oWnY5WmlHNkRLUm9oS2JGcXNRQnFCV0w3WVRjTExvdm1ic2JoVGg1N2VueHpBWUxNbndGVUlzdGYrNmVjbmk5c1V4VVk2VEt3TGcxekg&fmt=jpeg&hei=1144&qlt=90&wid=1144",
     specs: { Processor: "Apple M4", RAM: "16GB", Storage: "256GB SSD", Battery: "Up to 18 hours", Display: "13.6-inch Liquid Retina" }
   },
   {
     id: 10, name: "Zenbook 14 OLED", brand: "ASUS", category: "Laptops",
     price: 89990, rating: "4.4", label: "OLED DISPLAY", ratingSource: "91mobiles",
-    image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=85",
+    image: "https://media.falabella.com/falabellaCL/80724682_1/public",
     specs: { Processor: "Intel Core Ultra 7", RAM: "16GB", Storage: "1TB SSD", Battery: "75Wh", Display: "14-inch OLED" }
   },
   {
@@ -104,13 +104,13 @@ const products = [
   {
     id: 17, name: "WH-1000XM5", brand: "Sony", category: "Headphones",
     price: 24990, rating: "4.4", label: "NOISE CANCELLING", ratingSource: "CouponPe",
-    image: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=900&q=85",
+    image: "https://swiftronics.ca/cdn/shop/files/WHXM5Blue.jpg?v=1772136792&width=1920",
     specs: { Processor: "Integrated audio processor", RAM: "—", Storage: "—", Battery: "Up to 30 hours", Display: "Over-ear, wireless" }
   },
   {
     id: 18, name: "QuietComfort Ultra", brand: "Bose", category: "Headphones",
     price: 29900, rating: null, label: "PREMIUM PICK",
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85",
+    image: "https://i5.walmartimages.com/asr/8740160d-8432-4908-814d-d3ac35837a07.d9d7a31dff43c8769b67b813383a9e6f.jpeg",
     specs: { Processor: "Bose audio platform", RAM: "—", Storage: "—", Battery: "Up to 24 hours", Display: "Over-ear, wireless" }
   },
   {
@@ -182,7 +182,7 @@ function renderProducts() {
     ? filtered.filter(product => featuredIds.includes(product.id))
     : filtered;
 
-  productCount.textContent = String(visibleProducts.length).padStart(2, "0");
+  productCount.textContent = String(filtered.length).padStart(2, "0");
 
   productGrid.innerHTML = visibleProducts.map(product => {
     const selected = selectedIds.includes(product.id);
