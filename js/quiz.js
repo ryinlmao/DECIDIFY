@@ -38,6 +38,226 @@
   let currentQuestion = 0;
   let answers = [];
 
+  // QUIZ STYLES
+  function addQuizStyles() {
+    if (document.getElementById("decidifyQuizStyles")) return;
+
+    const style = document.createElement("style");
+    style.id = "decidifyQuizStyles";
+
+    style.textContent = `
+      .match-quiz-section {
+        width: min(1160px, calc(100% - 64px));
+        margin: 0 auto;
+        padding: 100px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .match-quiz-section .section-heading {
+        display: block;
+        margin-bottom: 35px;
+      }
+
+      .match-quiz-section .section-heading h2 {
+        margin: 15px 0 10px;
+        font-family: var(--display);
+        font-size: clamp(38px, 4.5vw, 54px);
+        line-height: 1.08;
+        letter-spacing: -.055em;
+      }
+
+      .match-quiz-section .section-heading h2 span {
+        color: var(--accent);
+      }
+
+      .match-quiz-section .section-heading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.8;
+      }
+
+      .quiz-container {
+        max-width: 760px;
+        padding: 30px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: linear-gradient(145deg, #151a17, #101313);
+      }
+
+      .quiz-progress {
+        width: 100%;
+        height: 4px;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #29302a;
+        margin-bottom: 22px;
+      }
+
+      .quiz-progress-bar {
+        width: 33.33%;
+        height: 100%;
+        border-radius: 10px;
+        background: var(--accent);
+        transition: width .35s ease;
+      }
+
+      .quiz-question-count {
+        margin-bottom: 18px;
+        color: var(--accent);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .15em;
+      }
+
+      #quizContent h3,
+      .quiz-result h3 {
+        margin: 0 0 22px;
+        color: var(--text);
+        font-family: var(--display);
+        font-size: 24px;
+        letter-spacing: -.03em;
+      }
+
+      .quiz-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .quiz-option {
+        min-height: 58px;
+        padding: 15px 18px;
+        border: 1px solid #303a32;
+        border-radius: 6px;
+        background: #171d19;
+        color: #dce2da;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 600;
+        transition: .2s ease;
+      }
+
+      .quiz-option:hover {
+        border-color: var(--accent);
+        background: #20291b;
+        color: var(--accent);
+        transform: translateY(-2px);
+      }
+
+      .quiz-result > p {
+        margin: -10px 0 25px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.7;
+      }
+
+      .quiz-recommendations {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .quiz-product-card {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+        padding: 18px;
+        border: 1px solid #303a32;
+        border-radius: 7px;
+        background: #111613;
+        transition: .2s ease;
+      }
+
+      .quiz-product-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-3px);
+      }
+
+      .quiz-rank {
+        color: var(--accent);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .12em;
+      }
+
+      .quiz-product-card h4 {
+        min-height: 38px;
+        margin: 0;
+        color: var(--text);
+        font-family: var(--display);
+        font-size: 14px;
+      }
+
+      .quiz-product-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 9px;
+        text-transform: uppercase;
+        letter-spacing: .1em;
+      }
+
+      .quiz-product-card strong {
+        color: var(--accent);
+        font-family: var(--display);
+        font-size: 17px;
+      }
+
+      .quiz-product-card > span:last-child {
+        color: #b7c09e;
+        font-size: 10px;
+      }
+
+      .quiz-disclaimer {
+        margin-top: 20px !important;
+        font-size: 10px !important;
+      }
+
+      .quiz-restart {
+        margin-top: 22px;
+        padding: 12px 18px;
+        border: 1px solid #48543d;
+        border-radius: 5px;
+        background: transparent;
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 700;
+        transition: .2s ease;
+      }
+
+      .quiz-restart:hover {
+        background: var(--accent);
+        color: #11150b;
+      }
+
+      @media (max-width: 650px) {
+        .match-quiz-section {
+          width: calc(100% - 36px);
+          padding: 70px 0;
+        }
+
+        .quiz-container {
+          padding: 20px;
+        }
+
+        .quiz-options {
+          grid-template-columns: 1fr;
+        }
+
+        .quiz-recommendations {
+          grid-template-columns: 1fr;
+        }
+
+        .quiz-product-card h4 {
+          min-height: 0;
+        }
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
   function createQuiz() {
     const exploreSection = document.getElementById("explore");
 
@@ -49,9 +269,11 @@
 
     quizSection.innerHTML = `
       <div class="section-heading">
-        <span class="eyebrow">PERSONALISED PICKS</span>
-        <h2>Find your <span>perfect match.</span></h2>
-        <p>Answer a few quick questions and find products that fit your needs.</p>
+        <div>
+          <div class="eyebrow">PERSONALISED PICKS</div>
+          <h2>Find your <span>perfect match.</span></h2>
+          <p>Answer a few quick questions and find products that fit your needs.</p>
+        </div>
       </div>
 
       <div class="quiz-container">
@@ -65,15 +287,16 @@
 
         <div class="quiz-result hidden" id="quizResult"></div>
 
-        <button class="quiz-restart hidden" id="quizRestart">
-          Start again
+        <button class="quiz-restart hidden" id="quizRestart" type="button">
+          Start again ↗
         </button>
       </div>
     `;
 
     exploreSection.parentNode.insertBefore(quizSection, exploreSection);
 
-    document.getElementById("quizRestart").addEventListener("click", restartQuiz);
+    document.getElementById("quizRestart")
+      .addEventListener("click", restartQuiz);
 
     renderQuestion();
   }
@@ -101,7 +324,7 @@
             data-index="${index}"
             type="button"
           >
-            ${option.label}
+            ${option.label} <span style="float:right;color:var(--accent)">↗</span>
           </button>
         `).join("")}
       </div>
@@ -129,10 +352,9 @@
     const priority = answers[1];
     const budget = answers[2];
 
-    let matches = products.filter(product => {
-      return product.category === category &&
-        product.price <= budget;
-    });
+    let matches = products.filter(product =>
+      product.category === category && product.price <= budget
+    );
 
     if (matches.length === 0) {
       matches = products.filter(product =>
@@ -142,18 +364,10 @@
 
     if (priority === "value") {
       matches.sort((a, b) => a.price - b.price);
-    } else if (priority === "performance") {
-      matches.sort((a, b) => {
-        const ratingA = Number(a.rating) || 0;
-        const ratingB = Number(b.rating) || 0;
-        return ratingB - ratingA;
-      });
     } else {
-      matches.sort((a, b) => {
-        const ratingA = Number(a.rating) || 0;
-        const ratingB = Number(b.rating) || 0;
-        return ratingB - ratingA;
-      });
+      matches.sort((a, b) =>
+        (Number(b.rating) || 0) - (Number(a.rating) || 0)
+      );
     }
 
     return matches.slice(0, 3);
@@ -176,7 +390,7 @@
     if (!recommendations.length) {
       result.innerHTML = `
         <h3>No exact match found.</h3>
-        <p>Try adjusting your budget or exploring other categories.</p>
+        <p>Try adjusting your budget or exploring another category.</p>
       `;
       return;
     }
@@ -188,16 +402,10 @@
       <div class="quiz-recommendations">
         ${recommendations.map((product, index) => `
           <article class="quiz-product-card">
-            <span class="quiz-rank">0${index + 1}</span>
-
+            <span class="quiz-rank">0${index + 1} / MATCH</span>
             <h4>${product.brand} ${product.name}</h4>
-
             <p>${product.category}</p>
-
-            <strong>
-              ₹${product.price.toLocaleString("en-IN")}
-            </strong>
-
+            <strong>₹${product.price.toLocaleString("en-IN")}</strong>
             <span>
               ${product.rating
                 ? `★ ${product.rating}`
@@ -208,8 +416,8 @@
       </div>
 
       <p class="quiz-disclaimer">
-        These suggestions are based on the available sample product data.
-        Check current prices and specifications before purchasing.
+        Suggestions are based on the available sample product data.
+        Verify current prices and specifications before purchasing.
       </p>
     `;
   }
@@ -226,11 +434,12 @@
   }
 
   function init() {
-    if (!Array.isArray(window.products)) {
+    if (!Array.isArray(window.products) || window.products.length === 0) {
       console.error("DECIDIFY: Product data is not available.");
       return;
     }
 
+    addQuizStyles();
     createQuiz();
   }
 
