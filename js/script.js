@@ -34,7 +34,7 @@ const products = [
   {
     id: 6, name: "Galaxy A56 5G", brand: "Samsung", category: "Smartphones",
     price: 41999, rating: null, label: "MID-RANGE PICK",
-    image: "https://images.unsplash.com/photo-151170只?auto=format&fit=crop&w=900&q=85",
+    image: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=900&q=85",
     specs: { Processor: "Exynos 1580", RAM: "8GB", Storage: "256GB", Battery: "5000 mAh", Display: "6.7-inch AMOLED" }
   },
   {
@@ -78,7 +78,7 @@ const products = [
   {
     id: 13, name: "Yoga Slim 7", brand: "Lenovo", category: "Laptops",
     price: 89990, rating: null, label: "THIN & LIGHT",
-    image: "https://images.unsplash.com/photo- laptop?auto=format&fit=crop&w=900&q=85",
+    image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=85",
     specs: { Processor: "AMD Ryzen 7", RAM: "16GB", Storage: "1TB SSD", Battery: "70Wh", Display: "14-inch OLED" }
   },
   {
