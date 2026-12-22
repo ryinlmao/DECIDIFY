@@ -1,9 +1,15 @@
 (() => {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // A refresh should always start at the top, not restore the old scroll position.
+  if ("scrollRestoration" in window.history) {
+    window.history.scrollRestoration = "manual";
+  }
+
   // Smooth scrolling
+  let lenisInstance = null;
   if (window.Lenis && !calm) {
-    new Lenis({
+    lenisInstance = new Lenis({
       autoRaf: true,
       duration: 1.2,
       smoothWheel: true,
@@ -12,6 +18,14 @@
       anchors: { offset: -90 }
     });
   }
+
+  window.addEventListener("pageshow", event => {
+    const navigation = performance.getEntriesByType("navigation")[0];
+    if (navigation && navigation.type === "reload") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      if (lenisInstance) lenisInstance.scrollTo(0, { immediate: true });
+    }
+  });
 
   // Split headline so the two lines can replay their entrance.
   const h1 = document.querySelector(".hero h1");
