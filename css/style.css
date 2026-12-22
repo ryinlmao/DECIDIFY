@@ -1134,3 +1134,231 @@ body.comparison-open #compareDock {
     gap: 8px;
   }
 }
+
+
+/* Clean comparison matrix: one header, one table, no duplicate product cards. */
+#compareModal.modal-backdrop {
+  padding: 24px;
+  background: rgba(4, 6, 5, .84);
+  backdrop-filter: blur(12px);
+}
+
+#compareModal .compare-modal {
+  width: min(900px, 100%);
+  max-height: min(82vh, 760px);
+  padding: 28px;
+  border: 1px solid #2a332d;
+  border-radius: 9px;
+  background: #101413;
+  box-shadow: 0 24px 80px #0009;
+}
+
+#compareModal .modal-header {
+  align-items: center;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #252d28;
+}
+
+#compareModal .modal-header h2 {
+  margin: 7px 0 0;
+  font-size: clamp(25px, 3vw, 32px);
+  letter-spacing: -.055em;
+}
+
+#compareModal .modal-close {
+  width: 34px;
+  height: 34px;
+  border-color: #303a33;
+  color: #aab3aa;
+}
+
+#compareModal .comparison-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 0 13px;
+}
+
+#compareModal .comparison-intro span {
+  margin: 0;
+  color: var(--accent);
+  font-size: 8px;
+  letter-spacing: .14em;
+}
+
+#compareModal .comparison-intro p {
+  margin: 0;
+  color: #89938b;
+  font-size: 10px;
+  text-align: right;
+}
+
+#compareModal .comparison-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #29322c;
+  border-radius: 6px;
+  background: #121715;
+}
+
+#compareModal .comparison-matrix {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+
+#compareModal .comparison-matrix th,
+#compareModal .comparison-matrix td {
+  width: 30%;
+  padding: 13px 16px;
+  border-bottom: 1px solid #252e28;
+  font-size: 11px;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+#compareModal .comparison-matrix th:first-child {
+  width: 19%;
+}
+
+#compareModal .comparison-matrix thead th {
+  background: #171e19;
+  color: #8f9b90;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+#compareModal .comparison-matrix thead th:first-child {
+  vertical-align: bottom;
+}
+
+#compareModal .comparison-matrix .compare-product-heading {
+  padding: 16px 13px;
+  color: var(--text);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#compareModal .compare-heading-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+#compareModal .compare-heading-image {
+  display: grid;
+  flex: 0 0 62px;
+  place-items: center;
+  width: 62px;
+  height: 66px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #202822;
+}
+
+#compareModal .compare-heading-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+  object-fit: contain;
+}
+
+#compareModal .compare-heading-copy {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+#compareModal .compare-heading-copy span {
+  color: #8b968c;
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+#compareModal .compare-heading-copy strong {
+  color: #edf0e9;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+
+#compareModal .comparison-matrix tbody th {
+  color: #8e9990;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+#compareModal .comparison-matrix tbody td {
+  color: #d4dbd2;
+}
+
+#compareModal .comparison-matrix tbody tr:first-child td {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+#compareModal .comparison-matrix td.comparison-cell-winner {
+  color: var(--accent);
+  background: rgba(214,243,106,.055);
+  font-weight: 700;
+}
+
+#compareModal .comparison-matrix tr:last-child th,
+#compareModal .comparison-matrix tr:last-child td {
+  border-bottom: 0;
+}
+
+#compareModal .comparison-footnote {
+  margin: 13px 0 0;
+  color: #737e75;
+  font-size: 8px;
+  line-height: 1.6;
+}
+
+#compareModal .demo-note {
+  display: none;
+}
+
+@media (max-width: 650px) {
+  #compareModal.modal-backdrop { padding: 10px; }
+
+  #compareModal .compare-modal {
+    max-height: calc(100dvh - 20px);
+    padding: 17px 13px;
+  }
+
+  #compareModal .comparison-intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  #compareModal .comparison-intro p { text-align: left; }
+
+  #compareModal .comparison-matrix { min-width: 500px; }
+
+  #compareModal .comparison-matrix th,
+  #compareModal .comparison-matrix td {
+    padding: 11px 10px;
+    font-size: 9px;
+  }
+
+  #compareModal .compare-heading-inner { gap: 8px; }
+  #compareModal .compare-heading-image {
+    flex-basis: 46px;
+    width: 46px;
+    height: 52px;
+  }
+  #compareModal .compare-heading-copy strong { font-size: 11px; }
+}
