@@ -263,41 +263,34 @@ function showComparison() {
   if (selected.length < 2) return;
 
   const content = document.getElementById("comparisonContent");
-  const allSpecKeys = [...new Set(selected.flatMap(product => Object.keys(product.specs)))];
+  const specKeys = [...new Set(selected.flatMap(product => Object.keys(product.specs)))];
+  const usefulSpecKeys = specKeys.filter(key =>
+    selected.some(product => product.specs[key] && product.specs[key] !== "—")
+  );
   const cheapestPrice = Math.min(...selected.map(product => product.price));
   const ratedProducts = selected.filter(product => Number(product.rating) > 0);
   const highestRating = ratedProducts.length
     ? Math.max(...ratedProducts.map(product => Number(product.rating)))
     : null;
 
-  const productCards = selected.map(product => {
-    const isCheapest = product.price === cheapestPrice;
-    const isTopRated = highestRating !== null && Number(product.rating) === highestRating;
-    return `
-      <article class="comparison-product-card">
-        <div class="comparison-product-image">
-          <img src="${product.image}" alt="${product.brand} ${product.name}"
-            onerror="this.style.display='none'; this.parentElement.classList.add('image-fallback');">
+  const productHeaders = selected.map(product => `
+    <th scope="col" class="compare-product-heading">
+      <div class="compare-heading-inner">
+        <div class="compare-heading-image">
+          <img src="${product.image}" alt="" onerror="this.style.display='none';">
         </div>
-        <div class="comparison-product-meta">${product.category} · ${product.brand}</div>
-        <h3>${product.name}</h3>
-        <div class="comparison-product-price">${formatPrice(product.price)}</div>
-        <div class="comparison-highlights">
-          ${isCheapest ? '<span class="comparison-highlight">Lowest price</span>' : ''}
-          ${isTopRated ? '<span class="comparison-highlight">Highest rating</span>' : ''}
-          ${product.label ? `<span>${product.label}</span>` : ''}
+        <div class="compare-heading-copy">
+          <span>${product.brand} · ${product.category}</span>
+          <strong>${product.name}</strong>
         </div>
-        <p class="comparison-rating">
-          ${product.rating ? `★ ${product.rating}/5 · ${product.ratingSource || "Source not listed"}` : "No verified rating available"}
-        </p>
-      </article>
-    `;
-  }).join("");
+      </div>
+    </th>
+  `).join("");
 
   const rows = [
     ["Price", product => formatPrice(product.price), "price"],
     ["Rating", product => product.rating ? `★ ${product.rating}/5` : "Not available", "rating"],
-    ...allSpecKeys.map(key => [key, product => product.specs[key] || "Not listed", "spec"])
+    ...usefulSpecKeys.map(key => [key, product => product.specs[key] || "Not listed", "spec"])
   ];
 
   const tableRows = rows.map(([label, valueFor, type]) => {
@@ -315,30 +308,22 @@ function showComparison() {
     `;
   }).join("");
 
-  const prices = selected.map(product => product.price);
-  const priceDifference = Math.max(...prices) - Math.min(...prices);
   content.innerHTML = `
     <div class="comparison-intro">
-      <span>${selected.length} PRODUCTS SELECTED</span>
-      <p>Compare the key details side by side. Highlighted values indicate the lowest price or highest available rating.</p>
-    </div>
-    <div class="comparison-product-grid">${productCards}</div>
-    <div class="comparison-table-heading">
-      <h3>Specification breakdown</h3>
-      <span>Price difference: ${formatPrice(priceDifference)}</span>
+      <span>PRODUCT OVERVIEW</span>
+      <p>Compare the details that matter, side by side.</p>
     </div>
     <div class="comparison-table-wrap">
-      <table class="comparison-table">
+      <table class="comparison-table comparison-matrix">
         <thead>
-          <tr><th scope="col">DETAILS</th>${selected.map(product => `<th scope="col">${product.name}</th>`).join("")}</tr>
+          <tr><th scope="col">DETAILS</th>${productHeaders}</tr>
         </thead>
         <tbody>${tableRows}</tbody>
       </table>
     </div>
-    <p class="comparison-footnote">A higher rating is not necessarily a better fit for every person. Check the listed sources and verify specifications and prices before buying.</p>
+    <p class="comparison-footnote">Highlighted values show the lowest price and highest available rating. Prices and specifications are sample catalogue data; verify them before buying.</p>
   `;
 
-  // Open as a viewport overlay and freeze the page exactly where the user is.
   window.__compareScrollY = window.scrollY || window.pageYOffset || 0;
   document.body.style.position = "fixed";
   document.body.style.top = `-${window.__compareScrollY}px`;
@@ -349,7 +334,7 @@ function showComparison() {
 
   const modal = document.getElementById("compareModal");
   modal.classList.remove("hidden");
-  document.getElementById("modalTitle").textContent = `Comparing ${selected.length} products`;
+  document.getElementById("modalTitle").textContent = "Product comparison";
 }
 
 // CATEGORY FILTERS
