@@ -562,3 +562,89 @@ body {
 .scroll-reveal.in { opacity:1; transform:translateY(0); }
 .product-card.scroll-reveal { transition:opacity .65s cubic-bezier(.2,.8,.2,1), transform .65s cubic-bezier(.2,.8,.2,1), border-color .25s ease, box-shadow .25s ease, background-color .25s ease; }
 @media (prefers-reduced-motion:reduce) { .scroll-reveal { opacity:1; transform:none; transition:none; } }
+
+
+/* Smooth, replayable hero headline reveal */
+.hero h1.headline-animated .ln {
+  display:block;
+  overflow:hidden;
+  padding-bottom:.08em;
+  margin-bottom:-.08em;
+}
+.hero h1.headline-animated .ln > span {
+  display:block;
+  opacity:0;
+  transform:translate3d(0,115%,0);
+  animation:headlineRise 1.05s cubic-bezier(.16,1,.3,1) forwards;
+}
+.hero h1.headline-animated .ln + .ln > span { animation-delay:.16s; }
+@keyframes headlineRise {
+  0% { opacity:0; transform:translate3d(0,115%,0); }
+  100% { opacity:1; transform:translate3d(0,0,0); }
+}
+
+/* Living ambient background: slow, low-contrast drifting light */
+.ambient-orbs {
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  overflow:hidden;
+  pointer-events:none;
+  contain:strict;
+}
+.ambient-orbs span {
+  position:absolute;
+  display:block;
+  width:clamp(220px,34vw,520px);
+  aspect-ratio:1;
+  border-radius:50%;
+  filter:blur(85px);
+  opacity:.105;
+  background:radial-gradient(circle, rgba(190,235,105,.8) 0%, rgba(120,155,75,.24) 42%, transparent 72%);
+  will-change:transform;
+}
+.ambient-orbs span:nth-child(1) {
+  top:2%; left:-12%;
+  animation:ambientDriftOne 27s ease-in-out infinite alternate;
+}
+.ambient-orbs span:nth-child(2) {
+  top:36%; right:-15%;
+  width:clamp(260px,38vw,580px);
+  opacity:.075;
+  animation:ambientDriftTwo 34s ease-in-out infinite alternate;
+}
+.ambient-orbs span:nth-child(3) {
+  bottom:-22%; left:28%;
+  width:clamp(200px,28vw,420px);
+  opacity:.06;
+  animation:ambientDriftThree 31s ease-in-out infinite alternate;
+}
+@keyframes ambientDriftOne {
+  from { transform:translate3d(0,0,0) scale(.9); }
+  to { transform:translate3d(17vw,13vh,0) scale(1.18); }
+}
+@keyframes ambientDriftTwo {
+  from { transform:translate3d(0,0,0) scale(1.08); }
+  to { transform:translate3d(-16vw,18vh,0) scale(.88); }
+}
+@keyframes ambientDriftThree {
+  from { transform:translate3d(0,0,0) scale(.92); }
+  to { transform:translate3d(9vw,-16vh,0) scale(1.15); }
+}
+
+/* More fluid reveal timing */
+.scroll-reveal {
+  transition:opacity .85s cubic-bezier(.16,1,.3,1),
+             transform .85s cubic-bezier(.16,1,.3,1);
+}
+.product-card.scroll-reveal {
+  transition:opacity .85s cubic-bezier(.16,1,.3,1),
+             transform .85s cubic-bezier(.16,1,.3,1),
+             border-color .3s ease, box-shadow .3s ease, background-color .3s ease;
+}
+@media (prefers-reduced-motion:reduce) {
+  .ambient-orbs span { animation:none !important; }
+  .hero h1.headline-animated .ln > span {
+    opacity:1; transform:none; animation:none;
+  }
+}
