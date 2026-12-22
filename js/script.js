@@ -338,9 +338,17 @@ function showComparison() {
     <p class="comparison-footnote">A higher rating is not necessarily a better fit for every person. Check the listed sources and verify specifications and prices before buying.</p>
   `;
 
+  // Open as a viewport overlay and freeze the page exactly where the user is.
+  window.__compareScrollY = window.scrollY || window.pageYOffset || 0;
+  document.body.style.position = "fixed";
+  document.body.style.top = `-${window.__compareScrollY}px`;
+  document.body.style.left = "0";
+  document.body.style.right = "0";
+  document.body.style.width = "100%";
+  document.body.classList.add("comparison-open");
+
   const modal = document.getElementById("compareModal");
   modal.classList.remove("hidden");
-  document.body.classList.add("comparison-open");
   document.getElementById("modalTitle").textContent = `Comparing ${selected.length} products`;
 }
 
@@ -430,6 +438,14 @@ document.getElementById("clearCompare").addEventListener("click", () => {
 function closeComparison() {
   document.getElementById("compareModal").classList.add("hidden");
   document.body.classList.remove("comparison-open");
+
+  const previousScrollY = window.__compareScrollY || 0;
+  document.body.style.position = "";
+  document.body.style.top = "";
+  document.body.style.left = "";
+  document.body.style.right = "";
+  document.body.style.width = "";
+  window.scrollTo(0, previousScrollY);
 }
 
 document.getElementById("compareButton").addEventListener("click", showComparison);
