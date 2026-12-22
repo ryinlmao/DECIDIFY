@@ -10,43 +10,43 @@ const products = [
   {
     id: 2, name: "Galaxy S25", brand: "Samsung", category: "Smartphones",
     price: 74999, rating: "4.6", label: "FLAGSHIP", ratingSource: "Flipkart",
-    image: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=900&q=85",
+    image: "https://multimedia.bbycastatic.ca/multimedia/products/1500x1500/189/18925/18925584.jpg",
     specs: { Processor: "Snapdragon 8 Elite", RAM: "12GB", Storage: "256GB", Battery: "4000 mAh", Display: "6.2-inch AMOLED" }
   },
   {
     id: 3, name: "Pixel 9a", brand: "Google", category: "Smartphones",
     price: 49999, rating: "4.4", label: "CAMERA PICK", ratingSource: "Flipkart (calculated from star distribution)",
-    image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=900&q=85",
+    image: "https://www.mobiledokan.com/media/google-pixel-9a-iris-official-image.webp",
     specs: { Processor: "Google Tensor G4", RAM: "8GB", Storage: "256GB", Battery: "5100 mAh", Display: "6.3-inch pOLED" }
   },
   {
     id: 4, name: "OnePlus 13R", brand: "OnePlus", category: "Smartphones",
     price: 42999, rating: "4.5", label: "PERFORMANCE PICK", ratingSource: "Flipkart",
-    image: "https://images.unsplash.com/photo-1605236453806-6ff36851218e?auto=format&fit=crop&w=900&q=85",
+    image: "https://www.sp-computer.ru/upload/iblock/d16/idnvpwh7j1rxr8j3s94ydy5012dz0yl6.jpg",
     specs: { Processor: "Snapdragon 8 Gen 3", RAM: "12GB", Storage: "256GB", Battery: "6000 mAh", Display: "6.78-inch AMOLED" }
   },
   {
     id: 5, name: "iPhone 16e", brand: "Apple", category: "Smartphones",
     price: 59900, rating: null, label: "IOS PICK",
-    image: "https://images.unsplash.com/photo-1603891128711-11b4b03bb138?auto=format&fit=crop&w=900&q=85",
+    image: "https://i5.walmartimages.com/seo/AT-T-iPhone-16e-128GB-Black-Apple-Intelligence_f88faa0e-66ef-431b-a091-585bf7642ba7.d1856c9d791f3651f7e9e2e87eb25340.jpeg",
     specs: { Processor: "A18", RAM: "8GB", Storage: "128GB", Battery: "Video playback up to 26 hours", Display: "6.1-inch OLED" }
   },
   {
     id: 6, name: "Galaxy A56 5G", brand: "Samsung", category: "Smartphones",
     price: 41999, rating: "4.5", label: "MID-RANGE PICK", ratingSource: "Samsung",
-    image: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=900&q=85",
+    image: "https://www.samsung-online.com.ua/uploads/shop/products/large/8f83d93860572ccfc20de6f81911de66.jpg",
     specs: { Processor: "Exynos 1580", RAM: "8GB", Storage: "256GB", Battery: "5000 mAh", Display: "6.7-inch AMOLED" }
   },
   {
     id: 7, name: "Nothing Phone (3a)", brand: "Nothing", category: "Smartphones",
     price: 24999, rating: "4.5", label: "DESIGN PICK", ratingSource: "Flipkart",
-    image: "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=900&q=85",
+    image: "https://static.ticimax.cloud/58097/uploads/urunresimleri/buyuk/nothing-phone-3a-07f720.png",
     specs: { Processor: "Snapdragon 7s Gen 3", RAM: "8GB", Storage: "128GB", Battery: "5000 mAh", Display: "6.77-inch AMOLED" }
   },
   {
     id: 8, name: "Xiaomi 14 Civi", brand: "Xiaomi", category: "Smartphones",
     price: 42999, rating: null, label: "SELFIE PICK",
-    image: "https://images.unsplash.com/photo-1580910051074-3eb694886505?auto=format&fit=crop&w=900&q=85",
+    image: "https://cdn.beebom.com/mobile/2024/03/Xiaomi-Civi-4-Pro-2.png",
     specs: { Processor: "Snapdragon 8s Gen 3", RAM: "8GB", Storage: "256GB", Battery: "4700 mAh", Display: "6.55-inch AMOLED" }
   },
 
@@ -66,37 +66,37 @@ const products = [
   {
     id: 11, name: "Dell XPS 13", brand: "Dell", category: "Laptops",
     price: 124990, rating: null, label: "ULTRAPORTABLE",
-    image: "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=900&q=85",
+    image: "https://www.notebookcheck.net/fileadmin/_processed_/f/1/csm_XPS_13_black_standard_1_cc2975b478.jpg",
     specs: { Processor: "Intel Core Ultra 7", RAM: "16GB", Storage: "512GB SSD", Battery: "55Wh", Display: "13.4-inch OLED" }
   },
   {
     id: 12, name: "Pavilion Plus 14", brand: "HP", category: "Laptops",
     price: 84990, rating: null, label: "EVERYDAY PICK",
-    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=85",
+    image: "https://www.costco.com.au/medias/sys_master/images/h49/h29/293294531936286.jpg",
     specs: { Processor: "Intel Core Ultra 5", RAM: "16GB", Storage: "512GB SSD", Battery: "Up to 10 hours", Display: "14-inch 2.8K OLED" }
   },
   {
     id: 13, name: "Yoga Slim 7", brand: "Lenovo", category: "Laptops",
     price: 89990, rating: null, label: "THIN & LIGHT",
-    image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=85",
+    image: "https://i.allo.ua/media/catalog/product/cache/3/image/710x600/602f0fa2c1f0d1ba5e241f914e856ff9/8/3/83jx008kra_1.webp",
     specs: { Processor: "AMD Ryzen 7", RAM: "16GB", Storage: "1TB SSD", Battery: "70Wh", Display: "14-inch OLED" }
   },
   {
     id: 14, name: "Swift Go 14", brand: "Acer", category: "Laptops",
     price: 74990, rating: null, label: "VALUE PICK",
-    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=85",
+    image: "https://static-ecpa.acer.com/media/catalog/product/a/c/acer-swift-go-14-sfg14-42-with-fingerprint-with-backlit-on-wallpaper-start-screen-pure-silver-01-1000x1000_nx.kleaa.001.png",
     specs: { Processor: "Intel Core Ultra 5", RAM: "16GB", Storage: "512GB SSD", Battery: "65Wh", Display: "14-inch OLED" }
   },
   {
     id: 15, name: "TUF Gaming A15", brand: "ASUS", category: "Laptops",
     price: 99990, rating: null, label: "GAMING PICK",
-    image: "https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=900&q=85",
+    image: "https://dlcdnwebimgs.asus.com/gain/ed4c3cdc-29c4-4bdf-a42b-9f008244a173/",
     specs: { Processor: "AMD Ryzen 7", RAM: "16GB", Storage: "1TB SSD", Battery: "90Wh", Display: "15.6-inch 144Hz" }
   },
   {
     id: 16, name: "MacBook Pro 14 M4", brand: "Apple", category: "Laptops",
     price: 169900, rating: null, label: "PRO WORKFLOW",
-    image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=85",
+    image: "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/mbp14-m4-2024.png",
     specs: { Processor: "Apple M4", RAM: "16GB", Storage: "512GB SSD", Battery: "Up to 24 hours", Display: "14.2-inch Liquid Retina XDR" }
   },
 
@@ -116,37 +116,37 @@ const products = [
   {
     id: 19, name: "AirPods Pro 2", brand: "Apple", category: "Headphones",
     price: 24900, rating: null, label: "APPLE USERS",
-    image: "https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?auto=format&fit=crop&w=900&q=85",
+    image: "https://www.apple.com/newsroom/images/2024/09/get-ready-to-upgrade-to-the-new-iphone-16-apple-watch-and-airpods-lineups/article/Apple-AirPods-Pro-2_inline.jpg.large_2x.jpg",
     specs: { Processor: "Apple H2", RAM: "—", Storage: "—", Battery: "Up to 6 hours", Display: "In-ear, wireless" }
   },
   {
     id: 20, name: "Momentum 4 Wireless", brand: "Sennheiser", category: "Headphones",
     price: 27990, rating: "4.6", label: "AUDIO QUALITY", ratingSource: "Flipkart",
-    image: "https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=900&q=85",
+    image: "https://www.profesionaldj.es/134771-large_default/sennheiser-momentum-4-wireless-black.jpg",
     specs: { Processor: "Integrated audio platform", RAM: "—", Storage: "—", Battery: "Up to 60 hours", Display: "Over-ear, wireless" }
   },
   {
     id: 21, name: "Live 770NC", brand: "JBL", category: "Headphones",
     price: 9999, rating: "4.2", label: "BUDGET PICK", ratingSource: "CouponPe",
-    image: "https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=900&q=85",
+    image: "https://www.jbl.co.nz/on/demandware.static/-/Sites-JB-NZ-Library/default/dw9a0c9c01/homepage/Live770NC.png",
     specs: { Processor: "JBL audio platform", RAM: "—", Storage: "—", Battery: "Up to 65 hours", Display: "Over-ear, wireless" }
   },
   {
     id: 22, name: "Space One", brand: "Soundcore", category: "Headphones",
     price: 8999, rating: "3.9", label: "VALUE AUDIO", ratingSource: "CouponPe",
-    image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=900&q=85",
+    image: "https://cdn.shopify.com/s/files/1/0603/4296/0348/files/0a423af0-2d46-4e20-ae8a-50e905cc2f81_a2431711-e046-49f7-a9a3-a617d7fe9d45_3840x.png?v=1754531925",
     specs: { Processor: "Soundcore audio platform", RAM: "—", Storage: "—", Battery: "Up to 55 hours", Display: "Over-ear, wireless" }
   },
   {
     id: 23, name: "WH-CH720N", brand: "Sony", category: "Headphones",
     price: 8990, rating: "4.5", label: "LIGHTWEIGHT", ratingSource: "Sony India",
-    image: "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?auto=format&fit=crop&w=900&q=85",
+    image: "https://computechstore.in/media/uploads/wp/2023/03/CH720N-5.jpg",
     specs: { Processor: "Integrated V1 processor", RAM: "—", Storage: "—", Battery: "Up to 35 hours", Display: "Over-ear, wireless" }
   },
   {
     id: 24, name: "Studio Pro", brand: "Beats", category: "Headphones",
     price: 29900, rating: null, label: "BASS PICK",
-    image: "https://images.unsplash.com/photo-1487215078519-e21cc028cb29?auto=format&fit=crop&w=900&q=85",
+    image: "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MQTP3?.v=MVJhVmI0YmhYQVJ5Y0VDdzF1YWp3MmorYzFkTG5HaE9wejd5WUxYZjRMOHoveDdpQVpwS0ltY2w2UW05aU90TzVtaW9peGdOaitwV1Nxb1VublZoTVE&fmt=jpeg&hei=2000&qlt=90&wid=2000",
     specs: { Processor: "Beats audio platform", RAM: "—", Storage: "—", Battery: "Up to 40 hours", Display: "Over-ear, wireless" }
   }
 ];
