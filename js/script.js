@@ -177,8 +177,9 @@ function renderProducts() {
 
   // Keep the All tab concise until the visitor asks to see the full library.
   const shouldLimit = activeCategory === "All" && !searchTerm && !showAllProducts;
+  const featuredIds = [1, 2, 9, 10, 17, 18];
   const visibleProducts = shouldLimit
-    ? filtered.slice(0, DEFAULT_PRODUCT_LIMIT)
+    ? filtered.filter(product => featuredIds.includes(product.id))
     : filtered;
 
   productCount.textContent = String(visibleProducts.length).padStart(2, "0");
