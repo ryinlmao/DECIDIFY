@@ -3,13 +3,13 @@ const products = [
   // SMARTPHONES
   {
     id: 1, name: "iPhone 16", brand: "Apple", category: "Smartphones",
-    price: 69900, rating: "4.6", label: "POPULAR",
+    price: 69900, rating: "4.6", label: "POPULAR", ratingSource: "Flipkart",
     image: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=900&q=85",
     specs: { Processor: "A18 Bionic", RAM: "8GB", Storage: "128GB", Battery: "3561 mAh", Display: "6.1-inch OLED" }
   },
   {
     id: 2, name: "Galaxy S25", brand: "Samsung", category: "Smartphones",
-    price: 74999, rating: "4.5", label: "FLAGSHIP",
+    price: 74999, rating: "4.6", label: "FLAGSHIP", ratingSource: "Flipkart",
     image: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=900&q=85",
     specs: { Processor: "Snapdragon 8 Elite", RAM: "12GB", Storage: "256GB", Battery: "4000 mAh", Display: "6.2-inch AMOLED" }
   },
@@ -21,7 +21,7 @@ const products = [
   },
   {
     id: 4, name: "OnePlus 13R", brand: "OnePlus", category: "Smartphones",
-    price: 42999, rating: null, label: "PERFORMANCE PICK",
+    price: 42999, rating: "4.5", label: "PERFORMANCE PICK", ratingSource: "Flipkart",
     image: "https://images.unsplash.com/photo-1605236453806-6ff36851218e?auto=format&fit=crop&w=900&q=85",
     specs: { Processor: "Snapdragon 8 Gen 3", RAM: "12GB", Storage: "256GB", Battery: "6000 mAh", Display: "6.78-inch AMOLED" }
   },
@@ -33,13 +33,13 @@ const products = [
   },
   {
     id: 6, name: "Galaxy A56 5G", brand: "Samsung", category: "Smartphones",
-    price: 41999, rating: null, label: "MID-RANGE PICK",
+    price: 41999, rating: "4.5", label: "MID-RANGE PICK", ratingSource: "Samsung",
     image: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=900&q=85",
     specs: { Processor: "Exynos 1580", RAM: "8GB", Storage: "256GB", Battery: "5000 mAh", Display: "6.7-inch AMOLED" }
   },
   {
     id: 7, name: "Nothing Phone (3a)", brand: "Nothing", category: "Smartphones",
-    price: 24999, rating: null, label: "DESIGN PICK",
+    price: 24999, rating: "4.5", label: "DESIGN PICK", ratingSource: "Flipkart",
     image: "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=900&q=85",
     specs: { Processor: "Snapdragon 7s Gen 3", RAM: "8GB", Storage: "128GB", Battery: "5000 mAh", Display: "6.77-inch AMOLED" }
   },
@@ -103,7 +103,7 @@ const products = [
   // HEADPHONES
   {
     id: 17, name: "WH-1000XM5", brand: "Sony", category: "Headphones",
-    price: 24990, rating: "4.5", label: "NOISE CANCELLING",
+    price: 24990, rating: "4.4", label: "NOISE CANCELLING", ratingSource: "CouponPe",
     image: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=900&q=85",
     specs: { Processor: "Integrated audio processor", RAM: "—", Storage: "—", Battery: "Up to 30 hours", Display: "Over-ear, wireless" }
   },
@@ -121,25 +121,25 @@ const products = [
   },
   {
     id: 20, name: "Momentum 4 Wireless", brand: "Sennheiser", category: "Headphones",
-    price: 27990, rating: null, label: "AUDIO QUALITY",
+    price: 27990, rating: "4.6", label: "AUDIO QUALITY", ratingSource: "Flipkart",
     image: "https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=900&q=85",
     specs: { Processor: "Integrated audio platform", RAM: "—", Storage: "—", Battery: "Up to 60 hours", Display: "Over-ear, wireless" }
   },
   {
     id: 21, name: "Live 770NC", brand: "JBL", category: "Headphones",
-    price: 9999, rating: null, label: "BUDGET PICK",
+    price: 9999, rating: "4.2", label: "BUDGET PICK", ratingSource: "CouponPe",
     image: "https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=900&q=85",
     specs: { Processor: "JBL audio platform", RAM: "—", Storage: "—", Battery: "Up to 65 hours", Display: "Over-ear, wireless" }
   },
   {
     id: 22, name: "Space One", brand: "Soundcore", category: "Headphones",
-    price: 8999, rating: null, label: "VALUE AUDIO",
+    price: 8999, rating: "3.9", label: "VALUE AUDIO", ratingSource: "CouponPe",
     image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=900&q=85",
     specs: { Processor: "Soundcore audio platform", RAM: "—", Storage: "—", Battery: "Up to 55 hours", Display: "Over-ear, wireless" }
   },
   {
     id: 23, name: "WH-CH720N", brand: "Sony", category: "Headphones",
-    price: 8990, rating: null, label: "LIGHTWEIGHT",
+    price: 8990, rating: "4.5", label: "LIGHTWEIGHT", ratingSource: "Sony India",
     image: "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?auto=format&fit=crop&w=900&q=85",
     specs: { Processor: "Integrated V1 processor", RAM: "—", Storage: "—", Battery: "Up to 35 hours", Display: "Over-ear, wireless" }
   },
@@ -201,7 +201,7 @@ function renderProducts() {
           <div class="product-price-row">
             <span class="product-price">${formatPrice(product.price)}</span>
             <span class="product-rating">
-              ${product.rating ? `★ ${product.rating}` : "Rating unavailable"}
+              ${product.rating ? `★ ${product.rating} <small class="rating-source">${product.ratingSource || "Source rating"}</small>` : "No verified rating"}
             </span>
           </div>
 
@@ -276,7 +276,7 @@ function showComparison() {
 
       <div class="compare-spec">
         <span>Rating</span>
-        <b>${product.rating ? `★ ${product.rating}` : "Not available"}</b>
+        <b>${product.rating ? `★ ${product.rating} (${product.ratingSource || "Source rating"})` : "Not available"}</b>
       </div>
     </article>
   `).join("");
