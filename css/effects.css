@@ -838,3 +838,25 @@ body > :not(.ambient-orbs) { position:relative; z-index:1; }
   .hero h1 .ln > span { opacity:1;transform:none; }
   .scroll-reveal { opacity:1;transform:none; }
 }
+
+
+/* Higher-specificity override for the existing evaluator loading rule. */
+#aiSubmitButton.is-loading::before {
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:4px;
+  background:#626861;
+  z-index:4;
+}
+#aiSubmitButton.is-loading::after {
+  content:"";
+  position:absolute;
+  left:0;bottom:0;
+  width:32%;height:4px;
+  border-radius:99px;
+  background:#d6f36a;
+  box-shadow:0 0 12px rgba(214,243,106,.7);
+  z-index:5;
+  animation:limeSweep 1.35s cubic-bezier(.65,0,.35,1) infinite;
+}
