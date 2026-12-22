@@ -52,25 +52,8 @@
     card.addEventListener("pointerleave", () => xray.style.setProperty("--r", "0px"));
   }
 
-  // Subtle 3D tilt on product cards.
-  const grid = document.getElementById("productGrid");
-  if (grid && !calm) {
-    grid.addEventListener("pointermove", event => {
-      const productCard = event.target.closest(".product-card");
-      if (!productCard || event.pointerType !== "mouse") return;
-      const rect = productCard.getBoundingClientRect();
-      const px = (event.clientX - rect.left) / rect.width - .5;
-      const py = (event.clientY - rect.top) / rect.height - .5;
-      productCard.style.transform =
-        `perspective(850px) rotateX(${-py * 5}deg) rotateY(${px * 5}deg)`;
-    });
-    grid.addEventListener("pointerout", event => {
-      const productCard = event.target.closest(".product-card");
-      if (productCard && !productCard.contains(event.relatedTarget)) {
-        productCard.style.transform = "";
-      }
-    });
-  }
+  // Product cards keep their CSS hover effect; avoid inline transforms
+  // that conflict with scroll positioning and selection re-renders.
 
   // Head-to-head comparison.
   const explore = document.getElementById("explore");
@@ -130,7 +113,7 @@
   // Every reveal resets when it leaves the viewport and replays on return.
   const revealTargets = [
     ".hero-copy", ".hero-visual", ".hero h1",
-    ".trust-strip > div", ".section-heading", ".product-card",
+    ".trust-strip > div", ".section-heading",
     ".ai-heading", ".ai-form", ".ai-results",
     ".step-card", ".closing-section > div", ".closing-link",
     ".quiz-container", ".vs", ".vs h2", ".vs-side"
