@@ -1,53 +1,242 @@
-(() => {
-  // Extra sample products (verify prices and specs before presenting them as real)
-  const extra = [
-    ["Pixel 9a", "Google", "Smartphones", 49999, "4.4", "Tensor G4", "8GB"],
-    ["OnePlus 13R", "OnePlus", "Smartphones", 42999, "4.4", "Snapdragon 8 Gen 3", "12GB"],
-    ["Vivobook S15", "ASUS", "Laptops", 74990, "4.3", "Snapdragon X Plus", "16GB"],
-    ["WH-CH720N", "Sony", "Headphones", 9990, "4.3", "Sony V1", "—"]
+
+// =================================
+// DECIDIFY FIND MY MATCH QUIZ
+// =================================
+
+(function () {
+  const products = window.products || [];
+
+  const quizQuestions = [
+    {
+      question: "What are you looking for?",
+      options: [
+        { label: "Smartphone", value: "Smartphones" },
+        { label: "Laptop", value: "Laptops" },
+        { label: "Headphones", value: "Headphones" }
+      ]
+    },
+    {
+      question: "What matters most to you?",
+      options: [
+        { label: "Performance", value: "performance" },
+        { label: "Camera and display", value: "camera" },
+        { label: "Battery life", value: "battery" },
+        { label: "Value for money", value: "value" }
+      ]
+    },
+    {
+      question: "What is your budget?",
+      options: [
+        { label: "Under ₹25,000", value: 25000 },
+        { label: "₹25,000 - ₹50,000", value: 50000 },
+        { label: "₹50,000 - ₹75,000", value: 75000 },
+        { label: "₹75,000 and above", value: Infinity }
+      ]
+    }
   ];
-  extra.forEach(([name, brand, category, price, rating, chip, ram], i) => {
-    if (products.some(p => p.name === name)) return;
-    const image = products.find(p => p.category === category).image;
-    products.push({ id: 101 + i, name, brand, category, price, rating, label: "SAMPLE", image,
-      specs: { Processor: chip, RAM: ram } });
-  });
-  renderProducts();
 
-  // Find-my-match quiz
-  document.getElementById("explore").insertAdjacentHTML("beforebegin", `
-  <section class="quiz section-shell" id="quiz">
-    <h2>Find my match.</h2>
-    <form>
-      <label>What do you need?<select name="cat"><option>Smartphones</option><option>Laptops</option><option>Headphones</option></select></label>
-      <label>Your budget<select name="budget"><option value="15000">Up to ₹15,000</option><option value="50000" selected>Up to ₹50,000</option><option value="80000">Up to ₹80,000</option><option value="200000">Up to ₹2,00,000</option></select></label>
-      <label>What matters most?<select name="top"><option value="rating">Best rating</option><option value="price">Lowest price</option></select></label>
-      <button>Show matches</button>
-    </form>
-    <div class="match" aria-live="polite"></div>
-  </section>`);
+  let currentQuestion = 0;
+  let answers = [];
 
-  const quiz = document.getElementById("quiz");
-  quiz.querySelector("form").addEventListener("submit", e => {
-    e.preventDefault();
-    const { cat, budget, top } = Object.fromEntries(new FormData(e.target));
-    const list = products.filter(p => p.category === cat);
-    const cheapest = Math.min(...list.map(p => p.price));
-    // Score: half for fitting the budget, half for the chosen priority
-    const ranked = list.map(p => {
-      const fit = p.price <= +budget ? 1 : +budget / p.price;
-      const priority = top === "rating" ? p.rating / 5 : cheapest / p.price;
-      return { p, score: Math.round((fit + priority) * 50) };
-    }).sort((a, b) => b.score - a.score).slice(0, 3);
-    quiz.querySelector(".match").innerHTML = ranked.map(({ p, score }) =>
-      `<div><b>${score}%</b>${p.name}<br>${formatPrice(p.price)}, rated ${p.rating}<br>${p.price <= +budget ? "Within budget" : "Over budget"}</div>`).join("");
-  });
+  function createQuiz() {
+    const exploreSection = document.getElementById("explore");
 
-  // Wake the Render server and show when the AI is ready
-  const form = document.getElementById("aiForm");
-  form.insertAdjacentHTML("beforebegin", '<p class="ai-ready" role="status">○ Waking the AI server, this can take about a minute</p>');
-  const dot = form.previousElementSibling;
-  fetch(`${API_URL}/api/health`)
-    .then(r => { if (!r.ok) throw 0; dot.textContent = "● AI ready"; dot.classList.add("on"); })
-    .catch(() => dot.textContent = "○ AI server not reachable. Refresh to try again.");
+    if (!exploreSection || document.getElementById("matchQuiz")) return;
+
+    const quizSection = document.createElement("section");
+    quizSection.id = "matchQuiz";
+    quizSection.className = "match-quiz-section";
+
+    quizSection.innerHTML = `
+      <div class="section-heading">
+        <span class="eyebrow">PERSONALISED PICKS</span>
+        <h2>Find your <span>perfect match.</span></h2>
+        <p>Answer a few quick questions and find products that fit your needs.</p>
+      </div>
+
+      <div class="quiz-container">
+        <div class="quiz-progress">
+          <div class="quiz-progress-bar" id="quizProgressBar"></div>
+        </div>
+
+        <div class="quiz-question-count" id="quizQuestionCount"></div>
+
+        <div id="quizContent"></div>
+
+        <div class="quiz-result hidden" id="quizResult"></div>
+
+        <button class="quiz-restart hidden" id="quizRestart">
+          Start again
+        </button>
+      </div>
+    `;
+
+    exploreSection.parentNode.insertBefore(quizSection, exploreSection);
+
+    document.getElementById("quizRestart").addEventListener("click", restartQuiz);
+
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const content = document.getElementById("quizContent");
+    const progress = document.getElementById("quizProgressBar");
+    const count = document.getElementById("quizQuestionCount");
+
+    const question = quizQuestions[currentQuestion];
+
+    progress.style.width =
+      `${((currentQuestion + 1) / quizQuestions.length) * 100}%`;
+
+    count.textContent =
+      `QUESTION ${currentQuestion + 1} OF ${quizQuestions.length}`;
+
+    content.innerHTML = `
+      <h3>${question.question}</h3>
+
+      <div class="quiz-options">
+        ${question.options.map((option, index) => `
+          <button
+            class="quiz-option"
+            data-index="${index}"
+            type="button"
+          >
+            ${option.label}
+          </button>
+        `).join("")}
+      </div>
+    `;
+
+    content.querySelectorAll(".quiz-option").forEach(button => {
+      button.addEventListener("click", () => {
+        const selectedOption =
+          question.options[Number(button.dataset.index)];
+
+        answers[currentQuestion] = selectedOption.value;
+
+        if (currentQuestion < quizQuestions.length - 1) {
+          currentQuestion++;
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      });
+    });
+  }
+
+  function getRecommendedProducts() {
+    const category = answers[0];
+    const priority = answers[1];
+    const budget = answers[2];
+
+    let matches = products.filter(product => {
+      return product.category === category &&
+        product.price <= budget;
+    });
+
+    if (matches.length === 0) {
+      matches = products.filter(product =>
+        product.category === category
+      );
+    }
+
+    if (priority === "value") {
+      matches.sort((a, b) => a.price - b.price);
+    } else if (priority === "performance") {
+      matches.sort((a, b) => {
+        const ratingA = Number(a.rating) || 0;
+        const ratingB = Number(b.rating) || 0;
+        return ratingB - ratingA;
+      });
+    } else {
+      matches.sort((a, b) => {
+        const ratingA = Number(a.rating) || 0;
+        const ratingB = Number(b.rating) || 0;
+        return ratingB - ratingA;
+      });
+    }
+
+    return matches.slice(0, 3);
+  }
+
+  function showResult() {
+    const content = document.getElementById("quizContent");
+    const result = document.getElementById("quizResult");
+    const restart = document.getElementById("quizRestart");
+
+    const recommendations = getRecommendedProducts();
+
+    content.classList.add("hidden");
+    result.classList.remove("hidden");
+    restart.classList.remove("hidden");
+
+    document.getElementById("quizQuestionCount").textContent =
+      "YOUR RECOMMENDATIONS";
+
+    if (!recommendations.length) {
+      result.innerHTML = `
+        <h3>No exact match found.</h3>
+        <p>Try adjusting your budget or exploring other categories.</p>
+      `;
+      return;
+    }
+
+    result.innerHTML = `
+      <h3>Here are your matches.</h3>
+      <p>Based on your selected category, priority and budget.</p>
+
+      <div class="quiz-recommendations">
+        ${recommendations.map((product, index) => `
+          <article class="quiz-product-card">
+            <span class="quiz-rank">0${index + 1}</span>
+
+            <h4>${product.brand} ${product.name}</h4>
+
+            <p>${product.category}</p>
+
+            <strong>
+              ₹${product.price.toLocaleString("en-IN")}
+            </strong>
+
+            <span>
+              ${product.rating
+                ? `★ ${product.rating}`
+                : "Rating unavailable"}
+            </span>
+          </article>
+        `).join("")}
+      </div>
+
+      <p class="quiz-disclaimer">
+        These suggestions are based on the available sample product data.
+        Check current prices and specifications before purchasing.
+      </p>
+    `;
+  }
+
+  function restartQuiz() {
+    currentQuestion = 0;
+    answers = [];
+
+    document.getElementById("quizContent").classList.remove("hidden");
+    document.getElementById("quizResult").classList.add("hidden");
+    document.getElementById("quizRestart").classList.add("hidden");
+
+    renderQuestion();
+  }
+
+  function init() {
+    if (!Array.isArray(window.products)) {
+      console.error("DECIDIFY: Product data is not available.");
+      return;
+    }
+
+    createQuiz();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();
