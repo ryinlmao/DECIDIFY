@@ -15,7 +15,7 @@ const products = [
   },
   {
     id: 3, name: "Pixel 9a", brand: "Google", category: "Smartphones",
-    price: 49999, rating: null, label: "CAMERA PICK",
+    price: 49999, rating: "4.4", label: "CAMERA PICK", ratingSource: "Flipkart (calculated from star distribution)",
     image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=900&q=85",
     specs: { Processor: "Google Tensor G4", RAM: "8GB", Storage: "256GB", Battery: "5100 mAh", Display: "6.3-inch pOLED" }
   },
@@ -53,13 +53,13 @@ const products = [
   // LAPTOPS
   {
     id: 9, name: "MacBook Air M4", brand: "Apple", category: "Laptops",
-    price: 99900, rating: "4.8", label: "CREATOR PICK",
+    price: 99900, rating: null, label: "CREATOR PICK",
     image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=85",
     specs: { Processor: "Apple M4", RAM: "16GB", Storage: "256GB SSD", Battery: "Up to 18 hours", Display: "13.6-inch Liquid Retina" }
   },
   {
     id: 10, name: "Zenbook 14 OLED", brand: "ASUS", category: "Laptops",
-    price: 89990, rating: "4.4", label: "OLED DISPLAY",
+    price: 89990, rating: "4.4", label: "OLED DISPLAY", ratingSource: "91mobiles",
     image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=85",
     specs: { Processor: "Intel Core Ultra 7", RAM: "16GB", Storage: "1TB SSD", Battery: "75Wh", Display: "14-inch OLED" }
   },
@@ -109,7 +109,7 @@ const products = [
   },
   {
     id: 18, name: "QuietComfort Ultra", brand: "Bose", category: "Headphones",
-    price: 29900, rating: "4.6", label: "PREMIUM PICK",
+    price: 29900, rating: null, label: "PREMIUM PICK",
     image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85",
     specs: { Processor: "Bose audio platform", RAM: "—", Storage: "—", Battery: "Up to 24 hours", Display: "Over-ear, wireless" }
   },
