@@ -819,3 +819,35 @@ body.comparison-open {
   .comparison-product-grid { grid-template-columns: 1fr; }
   .comparison-product-image { height: 150px; }
 }
+
+
+/* Keep comparison as a true viewport overlay, independent of page position. */
+#compareModal.modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  z-index: 99999 !important;
+  padding: 20px;
+}
+#compareModal .compare-modal {
+  position: relative;
+  width: min(1040px, 100%);
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  overflow: auto;
+}
+body.comparison-open {
+  overflow: hidden !important;
+}
+body.comparison-open #compareDock {
+  visibility: hidden;
+}
+@media (max-width: 650px) {
+  #compareModal.modal-backdrop { padding: 10px; }
+  #compareModal .compare-modal { max-height: calc(100dvh - 20px); }
+}
