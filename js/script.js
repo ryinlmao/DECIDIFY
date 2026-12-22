@@ -259,31 +259,89 @@ function updateCompareDock() {
 }
 
 function showComparison() {
-  const selected = products.filter(product =>
-    selectedIds.includes(product.id)
-  );
+  const selected = products.filter(product => selectedIds.includes(product.id));
+  if (selected.length < 2) return;
 
   const content = document.getElementById("comparisonContent");
+  const allSpecKeys = [...new Set(selected.flatMap(product => Object.keys(product.specs)))];
+  const cheapestPrice = Math.min(...selected.map(product => product.price));
+  const ratedProducts = selected.filter(product => Number(product.rating) > 0);
+  const highestRating = ratedProducts.length
+    ? Math.max(...ratedProducts.map(product => Number(product.rating)))
+    : null;
 
-  content.innerHTML = selected.map(product => `
-    <article class="comparison-column">
-      <div class="product-category">${product.category}</div>
-      <h3>${product.brand} ${product.name}</h3>
-      <div class="compare-price">${formatPrice(product.price)}</div>
-      <div style="height:14px"></div>
+  const productCards = selected.map(product => {
+    const isCheapest = product.price === cheapestPrice;
+    const isTopRated = highestRating !== null && Number(product.rating) === highestRating;
+    return `
+      <article class="comparison-product-card">
+        <div class="comparison-product-image">
+          <img src="${product.image}" alt="${product.brand} ${product.name}"
+            onerror="this.style.display='none'; this.parentElement.classList.add('image-fallback');">
+        </div>
+        <div class="comparison-product-meta">${product.category} · ${product.brand}</div>
+        <h3>${product.name}</h3>
+        <div class="comparison-product-price">${formatPrice(product.price)}</div>
+        <div class="comparison-highlights">
+          ${isCheapest ? '<span class="comparison-highlight">Lowest price</span>' : ''}
+          ${isTopRated ? '<span class="comparison-highlight">Highest rating</span>' : ''}
+          ${product.label ? `<span>${product.label}</span>` : ''}
+        </div>
+        <p class="comparison-rating">
+          ${product.rating ? `★ ${product.rating}/5 · ${product.ratingSource || "Source not listed"}` : "No verified rating available"}
+        </p>
+      </article>
+    `;
+  }).join("");
 
-      ${Object.entries(product.specs).map(([key, value]) =>
-        `<div class="compare-spec"><span>${key}</span><b>${value}</b></div>`
-      ).join("")}
+  const rows = [
+    ["Price", product => formatPrice(product.price), "price"],
+    ["Rating", product => product.rating ? `★ ${product.rating}/5` : "Not available", "rating"],
+    ...allSpecKeys.map(key => [key, product => product.specs[key] || "Not listed", "spec"])
+  ];
 
-      <div class="compare-spec">
-        <span>Rating</span>
-        <b>${product.rating ? `★ ${product.rating} (${product.ratingSource || "Source rating"})` : "Not available"}</b>
-      </div>
-    </article>
-  `).join("");
+  const tableRows = rows.map(([label, valueFor, type]) => {
+    const values = selected.map(valueFor);
+    return `
+      <tr>
+        <th scope="row">${label}</th>
+        ${selected.map((product, index) => {
+          const isWinner = type === "price"
+            ? product.price === cheapestPrice
+            : type === "rating" && highestRating !== null && Number(product.rating) === highestRating;
+          return `<td class="${isWinner ? "comparison-cell-winner" : ""}">${values[index]}</td>`;
+        }).join("")}
+      </tr>
+    `;
+  }).join("");
 
-  document.getElementById("compareModal").classList.remove("hidden");
+  const prices = selected.map(product => product.price);
+  const priceDifference = Math.max(...prices) - Math.min(...prices);
+  content.innerHTML = `
+    <div class="comparison-intro">
+      <span>${selected.length} PRODUCTS SELECTED</span>
+      <p>Compare the key details side by side. Highlighted values indicate the lowest price or highest available rating.</p>
+    </div>
+    <div class="comparison-product-grid">${productCards}</div>
+    <div class="comparison-table-heading">
+      <h3>Specification breakdown</h3>
+      <span>Price difference: ${formatPrice(priceDifference)}</span>
+    </div>
+    <div class="comparison-table-wrap">
+      <table class="comparison-table">
+        <thead>
+          <tr><th scope="col">DETAILS</th>${selected.map(product => `<th scope="col">${product.name}</th>`).join("")}</tr>
+        </thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+    </div>
+    <p class="comparison-footnote">A higher rating is not necessarily a better fit for every person. Check the listed sources and verify specifications and prices before buying.</p>
+  `;
+
+  const modal = document.getElementById("compareModal");
+  modal.classList.remove("hidden");
+  document.body.classList.add("comparison-open");
+  document.getElementById("modalTitle").textContent = `Comparing ${selected.length} products`;
 }
 
 // CATEGORY FILTERS
@@ -369,15 +427,21 @@ document.getElementById("clearCompare").addEventListener("click", () => {
 });
 
 // COMPARISON MODAL
-document.getElementById("compareButton").addEventListener("click", showComparison);
-
-document.getElementById("closeModal").addEventListener("click", () => {
+function closeComparison() {
   document.getElementById("compareModal").classList.add("hidden");
-});
+  document.body.classList.remove("comparison-open");
+}
+
+document.getElementById("compareButton").addEventListener("click", showComparison);
+document.getElementById("closeModal").addEventListener("click", closeComparison);
 
 document.getElementById("compareModal").addEventListener("click", event => {
-  if (event.target.id === "compareModal") {
-    event.currentTarget.classList.add("hidden");
+  if (event.target.id === "compareModal") closeComparison();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !document.getElementById("compareModal").classList.contains("hidden")) {
+    closeComparison();
   }
 });
 
