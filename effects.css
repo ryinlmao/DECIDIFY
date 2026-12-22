@@ -1,0 +1,557 @@
+/* 
+   DECIDIFY — Interaction & Visual Polish
+   Replace the existing css/effects.css with this file.
+   Keeps the current Lenis, X-ray, tilt, quiz and VS interactions.
+*/
+
+html {
+  scroll-behavior: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #46513b #0b0d0e;
+}
+
+html::-webkit-scrollbar {
+  width: 10px;
+}
+
+html::-webkit-scrollbar-track {
+  background: #0b0d0e;
+}
+
+html::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #536044, #303a2b);
+  border: 3px solid #0b0d0e;
+  border-radius: 999px;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: #d6f36a;
+}
+
+::selection {
+  color: #10140b;
+  background: #d6f36a;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* Ambient background: depth without visual clutter */
+body {
+  background-image:
+    radial-gradient(ellipse at 12% 8%, rgba(105, 133, 69, .10), transparent 34rem),
+    radial-gradient(ellipse at 88% 42%, rgba(83, 105, 66, .07), transparent 38rem);
+  background-attachment: fixed;
+}
+
+/* Headline rise */
+.hero h1 .ln {
+  display: block;
+  overflow: hidden;
+  padding-bottom: .08em;
+  margin-bottom: -.08em;
+}
+
+.hero h1 .ln > span {
+  display: block;
+  animation: rise .9s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.hero h1 .ln + .ln > span {
+  animation-delay: .14s;
+}
+
+@keyframes rise {
+  from { transform: translateY(110%); }
+}
+
+/* Hero visual */
+.hero-visual {
+  isolation: isolate;
+}
+
+.visual-orbit {
+  animation: orbitDrift 18s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+
+.orbit-two {
+  animation-duration: 23s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes orbitDrift {
+  from { rotate: -3deg; scale: .98; }
+  to { rotate: 3deg; scale: 1.025; }
+}
+
+.comparison-preview {
+  position: relative;
+  touch-action: pan-y;
+  transition: border-color .35s ease, box-shadow .35s ease;
+  box-shadow: 0 30px 100px #0009, 0 0 0 1px rgba(214,243,106,0);
+}
+
+.comparison-preview:hover {
+  border-color: #66764c;
+  box-shadow: 0 35px 110px #000b, 0 0 35px rgba(214,243,106,.07);
+}
+
+.xray {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: 12px;
+  pointer-events: none;
+  background: #0b0d0e;
+  color: var(--accent);
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  text-align: center;
+  font: 600 15px var(--display);
+  border: 1px solid var(--accent);
+  clip-path: circle(var(--r,0px) at var(--x,50%) var(--y,50%));
+  transition: clip-path .15s ease-out;
+}
+
+.xray div {
+  border: 1px dashed var(--accent);
+  border-radius: 8px;
+  padding: 14px 34px;
+}
+
+.xray-hint {
+  margin: 12px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: .03em;
+}
+
+/* Floating information tags */
+.floating-tag {
+  animation: tagFloat 5s ease-in-out infinite;
+}
+
+.tag-bottom {
+  animation-delay: -2.5s;
+}
+
+@keyframes tagFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+
+/* Navigation micro-interactions */
+.nav-link {
+  position: relative;
+  transition: color .25s ease;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .25s ease;
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+  transform: scaleX(1);
+}
+
+/* Buttons feel tactile */
+.header-cta,
+.search-box button,
+.ai-submit,
+.select-product,
+.compare-button,
+.closing-link,
+.category-tab,
+.quick-search {
+  transition:
+    transform .22s ease,
+    background-color .22s ease,
+    border-color .22s ease,
+    color .22s ease,
+    box-shadow .22s ease;
+}
+
+.search-box button:hover,
+.ai-submit:hover,
+.compare-button:not(:disabled):hover {
+  box-shadow: 0 8px 28px rgba(214,243,106,.16);
+}
+
+.search-box button:active,
+.ai-submit:active,
+.compare-button:not(:disabled):active,
+.closing-link:active {
+  transform: translateY(1px) scale(.99);
+}
+
+.header-cta:hover,
+.closing-link:hover {
+  transform: translateY(-2px);
+}
+
+/* Product cards: preserve JS tilt, add a richer hover response */
+.product-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition:
+    border-color .25s ease,
+    box-shadow .25s ease,
+    background-color .25s ease;
+}
+
+.product-card:hover {
+  border-color: rgba(214,243,106,.48);
+  background: #141a17;
+  box-shadow: 0 18px 42px rgba(0,0,0,.24), 0 0 25px rgba(214,243,106,.045);
+}
+
+.product-image-wrap img {
+  transition: transform .45s cubic-bezier(.2,.8,.2,1), filter .45s ease;
+}
+
+.product-card:hover .product-image-wrap img {
+  transform: scale(1.045);
+  filter: saturate(1.08);
+}
+
+.product-label {
+  transition: background-color .25s ease, color .25s ease;
+}
+
+.product-card:hover .product-label {
+  background: var(--accent);
+  color: #15190e;
+}
+
+/* Interactive comparison section */
+.vs {
+  padding: 90px 0;
+}
+
+.vs h2 {
+  font: 600 clamp(48px,8vw,100px)/1 var(--display);
+  letter-spacing: -.06em;
+  margin: 0 0 30px;
+}
+
+.vs-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.vs-side {
+  opacity: 0;
+  transform: translateX(-60px);
+  transition: .7s cubic-bezier(.2,.8,.2,1);
+}
+
+.vs-side.b {
+  transform: translateX(60px);
+}
+
+.vs.in .vs-side {
+  opacity: 1;
+  transform: none;
+}
+
+.vs select {
+  width: 100%;
+  padding: 12px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.vs select:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.vs-row {
+  margin-top: 18px;
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.vs-row i {
+  display: block;
+  height: 10px;
+  margin-top: 7px;
+  background: var(--panel-2);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.vs-row b {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--muted);
+  transition: width 1s cubic-bezier(.2,.8,.2,1);
+}
+
+.vs-row.win b {
+  background: var(--accent);
+  box-shadow: 0 0 14px rgba(214,243,106,.25);
+}
+
+.vs-mid {
+  align-self: center;
+  font: 700 40px var(--display);
+  color: var(--accent);
+  text-shadow: 0 0 24px rgba(214,243,106,.16);
+}
+
+/* Quiz */
+.quiz {
+  padding: 70px 0 0;
+}
+
+.quiz h2 {
+  font: 600 clamp(32px,5vw,52px)/1.05 var(--display);
+  letter-spacing: -.04em;
+  margin: 0 0 20px;
+}
+
+.quiz form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+.quiz label {
+  flex: 1 1 180px;
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.quiz select,
+.quiz button {
+  padding: 12px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+.quiz select:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.quiz button {
+  background: var(--accent);
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+.quiz button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(214,243,106,.13);
+}
+
+.match {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.match div {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  font-size: 13px;
+  color: var(--soft);
+  transition: border-color .2s ease, transform .2s ease;
+}
+
+.match div:hover {
+  border-color: rgba(214,243,106,.4);
+  transform: translateY(-3px);
+}
+
+.match b {
+  display: block;
+  font: 700 30px var(--display);
+  color: var(--accent);
+}
+
+.ai-ready {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.ai-ready.on {
+  color: var(--accent);
+}
+
+/* AI report entrance and card interactions */
+.ai-results {
+  animation: reportEnter .55s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes reportEnter {
+  from { opacity: 0; translate: 0 16px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.ai-analysis-card,
+.ai-list-card,
+.ai-verdict,
+.ai-recommendation {
+  transition: border-color .25s ease, background-color .25s ease, transform .25s ease;
+}
+
+.ai-analysis-card:hover,
+.ai-list-card:hover {
+  border-color: rgba(214,243,106,.34);
+  background: #121815;
+  transform: translateY(-2px);
+}
+
+/* Loading bar for the AI button */
+#aiSubmitButton {
+  position: relative;
+  overflow: hidden;
+}
+
+#aiSubmitButton.is-loading {
+  cursor: wait;
+  opacity: .9;
+}
+
+#aiSubmitButton.is-loading::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: 35%;
+  background: #c7f36b;
+  animation: evaluationLoading 1.2s ease-in-out infinite;
+}
+
+@keyframes evaluationLoading {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(310%); }
+}
+
+/* Modal and comparison dock */
+.compare-dock {
+  animation: dockEnter .35s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes dockEnter {
+  from { opacity: 0; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.compare-modal {
+  animation: modalEnter .3s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes modalEnter {
+  from { opacity: 0; transform: translateY(12px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Keep the two-tone headline */
+.hero h1 .ln > span {
+  color: var(--text);
+}
+
+.hero h1 .ln + .ln > span {
+  color: var(--accent);
+}
+
+/* Stop sideways scrolling on phones */
+.hero,
+.vs {
+  overflow: hidden;
+}
+
+@media (max-width: 850px) {
+  .vs-grid {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 650px) {
+  .vs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vs-mid {
+    justify-self: center;
+    font-size: 32px;
+  }
+
+  .vs-side,
+  .vs-side.b {
+    transform: translateY(24px);
+  }
+
+  .vs.in .vs-side {
+    transform: none;
+  }
+
+  .quiz {
+    padding-top: 55px;
+  }
+}
+
+/* Respect accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+
+  .hero h1 .ln > span,
+  .vs-side,
+  .vs-row b,
+  .xray {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .vs-side,
+  .vs-side.b {
+    opacity: 1;
+    transform: none;
+  }
+
+  .product-card {
+    will-change: auto;
+  }
+}
