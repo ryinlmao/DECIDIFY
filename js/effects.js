@@ -82,9 +82,43 @@
   vs.addEventListener("change", draw);
   const revealObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
+      const element = entry.target;
       if (entry.isIntersecting) {
-        entry.target.classList.add("in");
-        draw();
+        element.classList.add("in");
+        if (element.matches(".hero h1")) {
+          element.classList.remove("headline-play");
+          void element.offsetWidth;
+          element.classList.add("headline-play");
+        }
+        if (element.matches(".vs")) draw();
+      } else {
+        element.classList.remove("in");
+        if (element.matches(".hero h1")) element.classList.remove("headline-play");
+      }
+    });
+  }, { threshold: .16 });
+
+  const revealTargets = [
+    ".hero-copy", ".hero-visual", ".hero h1",
+    ".trust-strip > div", ".section-heading", ".product-card",
+    ".ai-heading", ".ai-form", ".ai-results",
+    ".step-card", ".closing-section > div", ".closing-link",
+    ".quiz-container", ".vs h2", ".vs-side"
+  ];
+
+  const attachReveal = root => {
+    root.querySelectorAll(revealTargets.join(",")).forEach(element => {
+      if (element.dataset.revealReady) return;
+      element.dataset.revealReady = "true";
+      if (!element.matches(".hero h1")) element.classList.add("scroll-reveal");
+      revealObserver.observe(element);
+    });
+  };
+
+  attachReveal(document);
+  const contentObserver = new MutationObserver(() => attachReveal(document));
+  contentObserver.observe(document.body, { childList: true, subtree: true });
+  draw();
       } else {
         entry.target.classList.remove("in");
       }
