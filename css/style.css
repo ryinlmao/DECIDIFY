@@ -536,3 +536,77 @@ button { cursor: pointer; }
   font-size:9px;
   letter-spacing:.14em;
 }
+
+/* =================================
+   FIXED FLOATING COMPARE BAR
+================================= */
+.compare-dock {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: max(18px, env(safe-area-inset-bottom)) !important;
+  top: auto !important;
+  z-index: 1000 !important;
+  width: min(620px, calc(100% - 32px));
+  margin: 0;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 18px;
+  border: 1px solid #66734a;
+  border-radius: 12px;
+  background: rgba(19, 25, 19, .94);
+  box-shadow: 0 18px 65px rgba(0, 0, 0, .62), 0 0 28px rgba(214, 243, 106, .08);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  animation: compareDockIn .28s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.compare-dock.hidden {
+  display: none !important;
+}
+
+.compare-dock .dock-copy,
+.compare-dock .dock-actions {
+  min-width: 0;
+}
+
+.compare-dock .compare-button {
+  white-space: nowrap;
+}
+
+@keyframes compareDockIn {
+  from { opacity: 0; transform: translate(-50%, 18px) scale(.98); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+@media (max-width: 650px) {
+  .compare-dock {
+    width: calc(100% - 24px);
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .compare-dock .dock-copy strong {
+    font-size: 10px;
+  }
+
+  .compare-dock .dock-copy span {
+    max-width: 135px;
+    font-size: 8px;
+  }
+
+  .compare-dock .dock-actions {
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .compare-dock .compare-button {
+    padding: 10px 11px;
+    font-size: 9px;
+  }
+}
+
