@@ -40,6 +40,7 @@ html::-webkit-scrollbar-thumb:hover {
 
 /* Ambient background: depth without visual clutter */
 body {
+  isolation: isolate;
   background-image:
     radial-gradient(ellipse at 12% 8%, rgba(105, 133, 69, .10), transparent 34rem),
     radial-gradient(ellipse at 88% 42%, rgba(83, 105, 66, .07), transparent 38rem);
