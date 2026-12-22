@@ -156,6 +156,8 @@ window.products = products;
 let activeCategory = "All";
 let searchTerm = "";
 let selectedIds = [];
+let showAllProducts = false;
+const DEFAULT_PRODUCT_LIMIT = 6;
 
 const productGrid = document.getElementById("productGrid");
 const productCount = document.getElementById("productCount");
@@ -168,49 +170,43 @@ function renderProducts() {
   const filtered = products.filter(product => {
     const matchesCategory =
       activeCategory === "All" || product.category === activeCategory;
-
     const searchable =
       `${product.name} ${product.brand} ${product.category}`.toLowerCase();
-
     return matchesCategory && searchable.includes(searchTerm.toLowerCase());
   });
 
-  productCount.textContent = String(filtered.length).padStart(2, "0");
+  // Keep the All tab concise until the visitor asks to see the full library.
+  const shouldLimit = activeCategory === "All" && !searchTerm && !showAllProducts;
+  const visibleProducts = shouldLimit
+    ? filtered.slice(0, DEFAULT_PRODUCT_LIMIT)
+    : filtered;
 
-  productGrid.innerHTML = filtered.map(product => {
+  productCount.textContent = String(visibleProducts.length).padStart(2, "0");
+
+  productGrid.innerHTML = visibleProducts.map(product => {
     const selected = selectedIds.includes(product.id);
     const specItems = Object.entries(product.specs).slice(0, 3);
-
     return `
       <article class="product-card">
         <div class="product-image-wrap">
           <span class="product-label">${product.label}</span>
-          <img
-            src="${product.image}"
-            alt="${product.brand} ${product.name}"
+          <img src="${product.image}" alt="${product.brand} ${product.name}"
             loading="lazy"
-            onerror="this.style.display='none'; this.parentElement.classList.add('image-fallback');"
-          >
+            onerror="this.style.display='none'; this.parentElement.classList.add('image-fallback');">
         </div>
-
         <div class="product-info">
           <div class="product-category">${product.category}</div>
           <h3>${product.name}</h3>
           <div class="product-brand">${product.brand}</div>
-
           <div class="product-price-row">
             <span class="product-price">${formatPrice(product.price)}</span>
             <span class="product-rating">
               ${product.rating ? `★ ${product.rating} <small class="rating-source">${product.ratingSource || "Source rating"}</small>` : "No verified rating"}
             </span>
           </div>
-
           <div class="product-specs">
-            ${specItems.map(([key, value]) =>
-              `<span>${key}: ${value}</span>`
-            ).join("")}
+            ${specItems.map(([key, value]) => `<span>${key}: ${value}</span>`).join("")}
           </div>
-
           <button class="select-product ${selected ? "selected" : ""}" data-id="${product.id}">
             ${selected ? "✓ Added to compare" : "+ Add to compare"}
           </button>
@@ -222,13 +218,18 @@ function renderProducts() {
   emptyState.classList.toggle("hidden", filtered.length !== 0);
   productGrid.classList.toggle("hidden", filtered.length === 0);
 
+  const moreWrap = document.getElementById("catalogMoreWrap");
+  const moreButton = document.getElementById("seeAllProducts");
+  const hasMore = activeCategory === "All" && !searchTerm && filtered.length > DEFAULT_PRODUCT_LIMIT;
+  moreWrap.classList.toggle("hidden", !hasMore);
+  moreButton.innerHTML = showAllProducts
+    ? 'Show fewer products <span>↑</span>'
+    : `See all ${filtered.length} products <span>↗</span>`;
+
   productGrid.querySelectorAll(".select-product").forEach(button => {
-    button.addEventListener("click", () =>
-      toggleCompare(Number(button.dataset.id))
-    );
+    button.addEventListener("click", () => toggleCompare(Number(button.dataset.id)));
   });
 }
-
 function toggleCompare(id) {
   if (selectedIds.includes(id)) {
     selectedIds = selectedIds.filter(item => item !== id);
@@ -290,6 +291,7 @@ document.getElementById("categoryTabs").addEventListener("click", event => {
   if (!button) return;
 
   activeCategory = button.dataset.category;
+  showAllProducts = false;
 
   document.querySelectorAll(".category-tab").forEach(tab =>
     tab.classList.toggle("selected", tab === button)
@@ -301,6 +303,7 @@ document.getElementById("categoryTabs").addEventListener("click", event => {
 // CATALOG SEARCH
 document.getElementById("catalogSearch").addEventListener("input", event => {
   searchTerm = event.target.value.trim();
+  showAllProducts = false;
   renderProducts();
 });
 
@@ -309,6 +312,7 @@ document.getElementById("heroSearch").addEventListener("submit", event => {
   event.preventDefault();
 
   searchTerm = document.getElementById("heroSearchInput").value.trim();
+  showAllProducts = false;
 
   document.getElementById("catalogSearch").value = searchTerm;
 
@@ -335,10 +339,17 @@ document.querySelectorAll(".quick-search").forEach(button => {
   });
 });
 
+// SHOW ALL / SHOW FEWER PRODUCTS
+document.getElementById("seeAllProducts").addEventListener("click", () => {
+  showAllProducts = !showAllProducts;
+  renderProducts();
+});
+
 // RESET FILTERS
 document.getElementById("resetFilters").addEventListener("click", () => {
   activeCategory = "All";
   searchTerm = "";
+  showAllProducts = false;
 
   document.getElementById("catalogSearch").value = "";
 
