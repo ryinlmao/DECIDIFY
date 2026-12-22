@@ -2,11 +2,20 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Smooth scrolling
-  if (window.Lenis && !calm) new Lenis({ autoRaf: true, anchors: { offset: -90 } });
+  if (window.Lenis && !calm) new Lenis({ autoRaf: true, duration: 1.15, smoothWheel: true, wheelMultiplier: 0.85, touchMultiplier: 1.1, anchors: { offset: -90 } });
 
   // Headline reveal
   const h1 = document.querySelector(".hero h1");
-  if (h1) h1.innerHTML = '<span class="ln"><span>Less guessing.</span></span><span class="ln"><span>More deciding.</span></span>';
+  if (h1) {
+    h1.innerHTML = '<span class="ln"><span>Less guessing.</span></span><span class="ln"><span>More deciding.</span></span>';
+    h1.classList.add("headline-animated");
+  }
+
+  // Subtle ambient movement behind the page content.
+  if (!document.querySelector(".ambient-orbs")) {
+    document.body.insertAdjacentHTML("afterbegin",
+      '<div class="ambient-orbs" aria-hidden="true"><span></span><span></span><span></span></div>');
+  }
 
   // Cursor x-ray on the hero card
   const card = document.querySelector(".comparison-preview");
