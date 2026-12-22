@@ -103,7 +103,7 @@
     ".trust-strip > div", ".section-heading", ".product-card",
     ".ai-heading", ".ai-form", ".ai-results",
     ".step-card", ".closing-section > div", ".closing-link",
-    ".quiz-container", ".vs h2", ".vs-side"
+    ".quiz-container", ".vs", ".vs h2", ".vs-side"
   ];
 
   const attachReveal = root => {
